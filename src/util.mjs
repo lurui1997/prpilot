@@ -91,8 +91,12 @@ export function repoFromUrl(url) {
 }
 
 export function truncate(s, n = 80) {
-  s = String(s || "").replace(/\s+/g, " ").trim();
-  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+  s = String(s === 0 || s === false ? s : s || "").replace(/\s+/g, " ").trim();
+  if (n <= 0) return "";
+  const chars = Array.from(s);
+  if (chars.length <= n) return s;
+  if (n === 1) return "…";
+  return chars.slice(0, n - 1).join("") + "…";
 }
 
 const useColor = () => process.stdout.isTTY && !process.env.NO_COLOR;
