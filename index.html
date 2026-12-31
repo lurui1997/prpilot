@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>PR Dashboard</title>
+  <style>
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0a0f1a;
+      --bg-glow:
+        radial-gradient(960px 380px at 50% -180px, rgba(56, 189, 248, 0.11), transparent 72%),
+        radial-gradient(720px 320px at 88% -100px, rgba(129, 140, 248, 0.10), transparent 70%);
+      --surface: #101726;
+      --surface-subtle: #151f33;
+      --surface-hover: #1a2740;
+      --border: rgba(148, 163, 184, 0.13);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --ink: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #8b9bb4;
+      --primary: #818cf8;
+      --primary-soft: rgba(129, 140, 248, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --grid-line: rgba(148, 163, 184, 0.11);
+      --track: #1c2740;
+      --heat-0: #161d2c; --heat-1: #0e4429; --heat-2: #006d32; --heat-3: #26a641; --heat-4: #39d353;
+      --heat-outline: rgba(240, 246, 252, 0.07);
+      --seg-active-bg: #22304c;
+      --chip-active-bg: rgba(129, 140, 248, 0.18);
+      --chip-active-border: rgba(129, 140, 248, 0.45);
+      --tooltip-bg: rgba(15, 23, 42, 0.96);
+      --tooltip-ink: #f8fafc;
+      --tooltip-border: rgba(148, 163, 184, 0.28);
+      --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 1px 3px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --bg-glow:
+        radial-gradient(960px 380px at 50% -180px, rgba(67, 56, 202, 0.07), transparent 72%),
+        radial-gradient(640px 280px at 90% -100px, rgba(14, 165, 233, 0.06), transparent 70%);
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --surface-hover: #e9eff6;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --primary: #4338ca;
+      --primary-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --grid-line: rgba(100, 116, 139, 0.16);
+      --track: #e2e8f0;
+      --heat-0: #ebedf0; --heat-1: #9be9a8; --heat-2: #40c463; --heat-3: #30a14e; --heat-4: #216e39;
+      --heat-outline: rgba(15, 23, 42, 0.06);
+      --seg-active-bg: #ffffff;
+      --chip-active-bg: #eef2ff;
+      --chip-active-border: #a5b4fc;
+      --tooltip-bg: rgba(15, 23, 42, 0.95);
+      --tooltip-ink: #f8fafc;
+      --tooltip-border: rgba(15, 23, 42, 0.2);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-repeat: no-repeat;
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; transition: color 0.15s ease; }
+    a:hover { color: var(--primary); }
+    button, input { font-family: inherit; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 22px 20px 52px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 16px 20px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: var(--shadow-sm); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 12px; flex: none; object-fit: cover;
+      background: linear-gradient(135deg, #6366f1, #38bdf8); color: #fff; font-weight: 800; font-size: 16px;
+      display: grid; place-items: center; border: 1px solid var(--border-strong);
+    }
+    .brand-copy { min-width: 0; }
+    h1 { font-size: 18px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; }
+    .brand-sub {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      margin-top: 4px; font-size: 12.5px; color: var(--ink-muted);
+    }
+    .user-chip {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary); font-weight: 650; font-size: 12px;
+    }
+    .dot-sep { opacity: 0.45; }
+    .controls { display: flex; align-items: center; gap: 8px; flex: none; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+      border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--ink-secondary); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--border-strong); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 20px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; min-width: 0; height: 100%;
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 10px 12px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+    .card-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 16px; align-items: stretch;
+    }
+    .kpi-card { position: relative; overflow: hidden; padding: 16px 18px; }
+    .kpi-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent, var(--primary)); opacity: 0.9;
+    }
+    .kpi-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 600; color: var(--ink-muted);
+    }
+    .kpi-value-row { display: flex; align-items: baseline; gap: 7px; margin: 10px 0 8px; }
+    .kpi-value { font-size: 32px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+    .kpi-unit { font-size: 12.5px; color: var(--ink-muted); font-weight: 500; }
+    .kpi-foot {
+      margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;
+      font-size: 12px; color: var(--ink-muted);
+    }
+    .kpi-foot strong { color: var(--ink-secondary); font-weight: 650; }
+
+    .grid-2 {
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 16px; margin-bottom: 16px; align-items: stretch;
+    }
+    .grid-2b {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 16px; margin-bottom: 16px; align-items: stretch;
+    }
+
+    /* Badges & Segmented controls */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 650; white-space: nowrap; letter-spacing: 0.01em;
+    }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-slate { background: var(--surface-subtle); color: var(--ink-muted); border: 1px solid var(--border); }
+
+    .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg {
+      display: inline-flex; padding: 2px; border-radius: 9px;
+      background: var(--surface-subtle); border: 1px solid var(--border);
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--ink-muted); font-size: 11.5px; font-weight: 600;
+      padding: 4px 9px; border-radius: 7px; cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+    }
+    .seg button.active { background: var(--seg-active-bg); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+    /* Trend chart */
+    .chart-box { width: 100%; flex: 1 1 auto; display: flex; align-items: center; min-height: 220px; }
+    .chart-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .hit { cursor: crosshair; }
+    .hit-band { opacity: 0; transition: opacity 0.12s ease; pointer-events: none; }
+    .hit-group:hover .hit-band, .hit-group.active .hit-band { opacity: 1; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px;
+      font-size: 12px; color: var(--ink-muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Heatmap */
+    .heat-wrap {
+      flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between;
+      align-items: center; gap: 14px; padding-top: 4px;
+    }
+    .heat {
+      display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 15px); gap: 4px;
+      padding: 6px 0;
+    }
+    .heat i {
+      width: 15px; height: 15px; border-radius: 3.5px; background: var(--heat-0);
+      box-shadow: inset 0 0 0 1px var(--heat-outline); display: block;
+      cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .heat i:not(.empty):hover, .heat i.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 1.5px var(--primary);
+      z-index: 2;
+    }
+    .heat i.l1 { background: var(--heat-1); }
+    .heat i.l2 { background: var(--heat-2); }
+    .heat i.l3 { background: var(--heat-3); }
+    .heat i.l4 { background: var(--heat-4); }
+    .heat i.empty { visibility: hidden; pointer-events: none; }
+    .heat-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-muted); }
+    .heat-legend i { width: 11px; height: 11px; border-radius: 2.5px; display: inline-block; }
+    .heat-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .heat-stat {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 8px; text-align: center;
+    }
+    .heat-stat b { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .heat-stat span { font-size: 11px; color: var(--ink-muted); }
+
+    /* Repo breakdown */
+    .repo-list { display: flex; flex-direction: column; gap: 11px; flex: 1 1 auto; }
+    .repo-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; font-size: 13px; }
+    .repo-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .repo-meta { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+    .bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; display: flex; }
+    .bar span { display: block; height: 100%; }
+
+    /* Feed */
+    .feed { display: flex; flex-direction: column; flex: 1 1 auto; max-height: 440px; overflow-y: auto; }
+    .feed-item {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px;
+      align-items: start; padding: 10px 4px; border-bottom: 1px solid var(--border);
+    }
+    .feed-item:last-child { border-bottom: 0; }
+    .feed-icon {
+      width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--purple-soft); color: var(--purple); margin-top: 2px; flex: none;
+    }
+    .feed-title { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.35; }
+    .feed-meta { font-size: 12px; color: var(--ink-muted); margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .feed-time { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; }
+    .empty { padding: 28px 12px; text-align: center; color: var(--ink-muted); font-size: 13px; }
+
+    /* Open PR Queue toolbar & filter chips */
+    .queue-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle);
+      color: var(--ink-secondary); font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.14s ease; white-space: nowrap;
+    }
+    .chip:hover { background: var(--surface-hover); color: var(--ink); }
+    .chip.active {
+      background: var(--chip-active-bg); border-color: var(--chip-active-border); color: var(--primary);
+    }
+    .chip-count {
+      font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: var(--surface); color: var(--ink-muted); border: 1px solid var(--border);
+    }
+    .chip.active .chip-count { color: var(--primary); border-color: var(--chip-active-border); }
+    input.search {
+      height: 32px; width: 240px; max-width: 100%; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--ink); font-size: 12.5px; padding: 0 11px; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input.search:focus { border-color: var(--primary); }
+
+    /* Table & mobile cards */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-muted);
+      padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-hover); }
+    .pr-title { font-weight: 600; overflow-wrap: anywhere; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .muted { color: var(--ink-muted); }
+    .nowrap { white-space: nowrap; }
+
+    .mobile-cards { display: none; flex-direction: column; gap: 10px; }
+    .mcard { border: 1px solid var(--border); background: var(--surface-subtle); border-radius: 12px; padding: 12px 13px; }
+    .mcard-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 12px; }
+    .mcard-title { font-size: 13.5px; font-weight: 650; margin: 7px 0 9px; overflow-wrap: anywhere; line-height: 1.35; }
+    .mcard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px; font-size: 12px; }
+    .mcard-grid span.k { color: var(--ink-muted); display: block; font-size: 11px; margin-bottom: 1px; }
+
+    footer { margin-top: 20px; text-align: center; font-size: 12px; color: var(--ink-muted); }
+
+    .tooltip {
+      position: fixed; pointer-events: none; z-index: 30;
+      background: var(--tooltip-bg); color: var(--tooltip-ink); border: 1px solid var(--tooltip-border);
+      padding: 7px 10px; border-radius: 9px; font-size: 12px; line-height: 1.45;
+      box-shadow: var(--shadow-md); display: none; max-width: 240px; backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-2b { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 12px 12px 36px; }
+      .topbar { padding: 14px; gap: 12px; border-radius: 14px; margin-bottom: 12px; }
+      h1 { font-size: 16.5px; }
+      .controls { width: 100%; }
+      .controls .btn { flex: 1; justify-content: center; height: 40px; }
+      .kpi-grid { gap: 10px; margin-bottom: 12px; }
+      .kpi-card { padding: 13px 14px; }
+      .kpi-value { font-size: 26px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .grid-2, .grid-2b { gap: 12px; margin-bottom: 12px; }
+      .heat-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .table-wrap { display: none; }
+      .mobile-cards { display: flex; }
+      .queue-controls { flex-direction: column; align-items: stretch; }
+      input.search { width: 100%; height: 38px; }
+      .chip { height: 34px; }
+      .feed-item { grid-template-columns: auto minmax(0, 1fr); }
+      .feed-time { grid-column: 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="avatar" id="avatar">PR</div>
+        <div class="brand-copy">
+          <h1 id="pageTitle">Open Source PR Dashboard</h1>
+          <div class="brand-sub">
+            <a href="#" id="userChip" class="user-chip" target="_blank" rel="noopener">@user</a>
+            <span id="updatedAt">Updated: —</span>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="btn" id="profileLink" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+        <button class="btn" id="themeBtn" type="button" aria-label="Toggle light/dark theme">☀ Light</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpis"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Daily merged PRs</div><div class="card-sub" id="trendSub"></div></div>
+          <div class="seg-group">
+            <div class="seg" id="trendRange"><button data-days="14">14d</button><button data-days="30" class="active">30d</button></div>
+            <div class="seg" id="trendScope"><button data-scope="external" class="active">External</button><button data-scope="all">All</button></div>
+          </div>
+        </div>
+        <div class="chart-box" id="trendChart"></div>
+        <div class="legend" id="trendLegend"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">30-day merge heatmap</div><div class="card-sub">Hover or tap a day for details</div></div>
+          <div class="heat-legend"><span>Less</span><i style="background:var(--heat-0)"></i><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i><span>More</span></div>
+        </div>
+        <div class="heat-wrap">
+          <div class="heat" id="heatmap" role="grid" aria-label="30-day merge heatmap"></div>
+          <div class="heat-stats" id="heatStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2b">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Repository breakdown</div><div class="card-sub" id="repoSub"></div></div>
+        </div>
+        <div class="repo-list" id="repoList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Recently merged PRs</div><div class="card-sub">Newest first</div></div>
+          <div class="seg" id="feedScope"><button data-scope="external" class="active">External</button><button data-scope="all">All</button></div>
+        </div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </section>
+
+    <section class="card" id="openSection">
+      <div class="card-head">
+        <div><div class="card-title">Open PR queue</div><div class="card-sub" id="openSub"></div></div>
+      </div>
+      <div class="queue-controls">
+        <div class="chips" id="statusChips" role="tablist" aria-label="Filter open PRs by status"></div>
+        <input class="search" id="prSearch" type="search" placeholder="Search repo, title, or #number…" aria-label="Search open PRs" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pull request</th><th>Status</th><th>CI</th><th>Review</th><th>Mergeable</th><th>Updated</th></tr></thead>
+          <tbody id="openTbody"></tbody>
+        </table>
+      </div>
+      <div class="mobile-cards" id="openCards"></div>
+    </section>
+
+    <footer id="footer">Generated by prpilot</footer>
+  </div>
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <script id="prpilot-data" type="application/json">{"schema":"prpilot-dashboard/1","user":"lurui1997","profile":{"name":"Dru","avatarUrl":"https://avatars.githubusercontent.com/u/163861137?v=4","url":"https://github.com/lurui1997"},"timezone":"Asia/Shanghai","generatedAt":"2026-12-31T10:05:37.979Z","generatedLocal":"2026-12-31 18:05","windowDays":30,"exclude":["liz-kit"],"kpis":{"mergedToday":90,"mergedTodayExternal":19,"merged7d":265,"merged7dExternal":63,"mergedWindow":311,"mergedWindowExternal":79,"openExternal":121,"openTotal":140,"externalReposMerged":40,"needsAction":18,"queue":{"FAILING_CI":11,"CHANGES_REQUESTED":5,"CONFLICTS":2,"READY_WAITING":103}},"daily":[{"date":"2026-12-02","external":0,"own":1,"total":1},{"date":"2026-12-03","external":0,"own":0,"total":0},{"date":"2026-12-04","external":0,"own":0,"total":0},{"date":"2026-12-05","external":0,"own":0,"total":0},{"date":"2026-12-06","external":0,"own":1,"total":1},{"date":"2026-12-07","external":0,"own":3,"total":3},{"date":"2026-12-08","external":0,"own":0,"total":0},{"date":"2026-12-09","external":0,"own":7,"total":7},{"date":"2026-12-10","external":0,"own":1,"total":1},{"date":"2026-12-11","external":0,"own":0,"total":0},{"date":"2026-12-12","external":0,"own":0,"total":0},{"date":"2026-12-13","external":0,"own":0,"total":0},{"date":"2026-12-14","external":0,"own":1,"total":1},{"date":"2026-12-15","external":0,"own":0,"total":0},{"date":"2026-12-16","external":0,"own":4,"total":4},{"date":"2026-12-17","external":0,"own":12,"total":12},{"date":"2026-12-18","external":1,"own":0,"total":1},{"date":"2026-12-19","external":0,"own":0,"total":0},{"date":"2026-12-20","external":0,"own":0,"total":0},{"date":"2026-12-21","external":2,"own":0,"total":2},{"date":"2026-12-22","external":1,"own":0,"total":1},{"date":"2026-12-23","external":1,"own":0,"total":1},{"date":"2026-12-24","external":11,"own":0,"total":11},{"date":"2026-12-25","external":1,"own":0,"total":1},{"date":"2026-12-26","external":3,"own":0,"total":3},{"date":"2026-12-27","external":2,"own":0,"total":2},{"date":"2026-12-28","external":7,"own":60,"total":67},{"date":"2026-12-29","external":15,"own":36,"total":51},{"date":"2026-12-30","external":16,"own":35,"total":51},{"date":"2026-12-31","external":19,"own":71,"total":90}],"heatmap":[{"date":"2026-12-02","count":1,"external":0},{"date":"2026-12-03","count":0,"external":0},{"date":"2026-12-04","count":0,"external":0},{"date":"2026-12-05","count":0,"external":0},{"date":"2026-12-06","count":1,"external":0},{"date":"2026-12-07","count":3,"external":0},{"date":"2026-12-08","count":0,"external":0},{"date":"2026-12-09","count":7,"external":0},{"date":"2026-12-10","count":1,"external":0},{"date":"2026-12-11","count":0,"external":0},{"date":"2026-12-12","count":0,"external":0},{"date":"2026-12-13","count":0,"external":0},{"date":"2026-12-14","count":1,"external":0},{"date":"2026-12-15","count":0,"external":0},{"date":"2026-12-16","count":4,"external":0},{"date":"2026-12-17","count":12,"external":0},{"date":"2026-12-18","count":1,"external":1},{"date":"2026-12-19","count":0,"external":0},{"date":"2026-12-20","count":0,"external":0},{"date":"2026-12-21","count":2,"external":2},{"date":"2026-12-22","count":1,"external":1},{"date":"2026-12-23","count":1,"external":1},{"date":"2026-12-24","count":11,"external":11},{"date":"2026-12-25","count":1,"external":1},{"date":"2026-12-26","count":3,"external":3},{"date":"2026-12-27","count":2,"external":2},{"date":"2026-12-28","count":67,"external":7},{"date":"2026-12-29","count":51,"external":15},{"date":"2026-12-30","count":51,"external":16},{"date":"2026-12-31","count":90,"external":19}],"heatmapStats":{"activeDays":20,"streak":11,"bestDay":"2026-12-31","bestCount":90},"repos":[{"repo":"lurui1997/pica","external":false,"merged":37,"open":0},{"repo":"lurui1997/aether-control","external":false,"merged":27,"open":0},{"repo":"lurui1997/clear","external":false,"merged":21,"open":0},{"repo":"lurui1997/read-life","external":false,"merged":19,"open":1},{"repo":"lurui1997/automate-everything","external":false,"merged":19,"open":0},{"repo":"lurui1997/GeekTrend","external":false,"merged":19,"open":0},{"repo":"lurui1997/opc-multi-agent","external":false,"merged":19,"open":0},{"repo":"lurui1997/vein","external":false,"merged":17,"open":0},{"repo":"lurui1997/waterline","external":false,"merged":16,"open":1},{"repo":"lurui1997/snowline","external":false,"merged":14,"open":1},{"repo":"lurui1997/shisui","external":false,"merged":9,"open":4},{"repo":"lurui1997/opc-game","external":false,"merged":9,"open":0},{"repo":"Jwuthri/Tracely-ai","external":true,"merged":8,"open":2},{"repo":"zhayujie/CowAgent","external":true,"merged":7,"open":0},{"repo":"lurui1997/aikipedia","external":false,"merged":6,"open":4},{"repo":"docling-project/docling.rs","external":true,"merged":6,"open":0},{"repo":"p10node/office-engine","external":true,"merged":6,"open":0},{"repo":"magpie-community/plugins","external":true,"merged":4,"open":3},{"repo":"vllm-project/semantic-router","external":true,"merged":4,"open":3},{"repo":"xorbitsai/inference","external":true,"merged":4,"open":2},{"repo":"traccia-ai/traccia-py","external":true,"merged":3,"open":3},{"repo":"awslabs/cli-agent-orchestrator","external":true,"merged":3,"open":1},{"repo":"DataScienceUIBK/Rankify","external":true,"merged":2,"open":4},{"repo":"llmmanorg/llmman","external":true,"merged":2,"open":1},{"repo":"gptme/gptme","external":true,"merged":2,"open":0},{"repo":"yetone/alma","external":true,"merged":1,"open":14},{"repo":"punkpeye/fastmcp","external":true,"merged":1,"open":2},{"repo":"srpadmanabhuni/agentest","external":true,"merged":1,"open":2},{"repo":"vllm-project/aibrix","external":true,"merged":1,"open":2},{"repo":"camelot-dev/camelot","external":true,"merged":1,"open":1},{"repo":"deepset-ai/haystack-core-integrations","external":true,"merged":1,"open":1},{"repo":"facelessuser/pymdown-extensions","external":true,"merged":1,"open":1},{"repo":"graphistry/pygraphistry","external":true,"merged":1,"open":1},{"repo":"apache/opendal","external":true,"merged":1,"open":0},{"repo":"atomicstrata/llm-wiki-compiler","external":true,"merged":1,"open":0},{"repo":"deepcoldy/botmux","external":true,"merged":1,"open":0},{"repo":"egoist/mygo","external":true,"merged":1,"open":0},{"repo":"expo/exact","external":true,"merged":1,"open":0},{"repo":"future-agi/future-agi","external":true,"merged":1,"open":0},{"repo":"getarcaneapp/arcane","external":true,"merged":1,"open":0},{"repo":"horizon-rust/horizon","external":true,"merged":1,"open":0},{"repo":"lijunzh/hunch","external":true,"merged":1,"open":0},{"repo":"nwverse/persona","external":true,"merged":1,"open":0},{"repo":"opengeos/RustGIS","external":true,"merged":1,"open":0},{"repo":"PerryTS/perry","external":true,"merged":1,"open":0},{"repo":"projectdiscovery/httpx","external":true,"merged":1,"open":0},{"repo":"Ryoku-dev/ryoku","external":true,"merged":1,"open":0},{"repo":"seaweedfs/seaweedfs","external":true,"merged":1,"open":0},{"repo":"storytold/photocraft","external":true,"merged":1,"open":0},{"repo":"t8y2/motty","external":true,"merged":1,"open":0},{"repo":"UKGovernmentBEIS/inspect_ai","external":true,"merged":1,"open":0},{"repo":"vastsa/PI-Desktop","external":true,"merged":1,"open":0},{"repo":"zzet/gortex","external":true,"merged":1,"open":0},{"repo":"Zen-Labs-Corp/hatamoto","external":true,"merged":0,"open":5},{"repo":"docling-project/docling","external":true,"merged":0,"open":4},{"repo":"comet-ml/opik","external":true,"merged":0,"open":3},{"repo":"Liz-Kit/lit-reader-internal","external":false,"merged":0,"open":3},{"repo":"lurui1997/cursor_cli_on_centos_7","external":false,"merged":0,"open":3},{"repo":"ollama/ollama","external":true,"merged":0,"open":3},{"repo":"strands-agents/harness-sdk","external":true,"merged":0,"open":3},{"repo":"AlexsJones/llmfit","external":true,"merged":0,"open":2},{"repo":"api7/aisix","external":true,"merged":0,"open":2},{"repo":"ComposioHQ/awesome-claude-skills","external":true,"merged":0,"open":2},{"repo":"ENTERPILOT/GoModel","external":true,"merged":0,"open":2},{"repo":"ggml-org/llama.cpp","external":true,"merged":0,"open":2},{"repo":"mcp-use/mcp-use","external":true,"merged":0,"open":2},{"repo":"mostlygeek/llama-swap","external":true,"merged":0,"open":2},{"repo":"paperclipai/paperclip","external":true,"merged":0,"open":2},{"repo":"prime-radiant-inc/evener","external":true,"merged":0,"open":2},{"repo":"QuantumNous/new-api","external":true,"merged":0,"open":2},{"repo":"ag2ai/ag2","external":true,"merged":0,"open":1},{"repo":"AppFlowy-IO/AppFlowy","external":true,"merged":0,"open":1},{"repo":"Arize-ai/openinference","external":true,"merged":0,"open":1},{"repo":"bruin-data/ingestr","external":true,"merged":0,"open":1},{"repo":"bulwarkmail/webmail","external":true,"merged":0,"open":1},{"repo":"flectar/mail","external":true,"merged":0,"open":1},{"repo":"getkimchi/kimchi","external":true,"merged":0,"open":1},{"repo":"go-gitea/gitea","external":true,"merged":0,"open":1},{"repo":"holasoymalva/deepseek-cli","external":true,"merged":0,"open":1},{"repo":"huggingface/lighteval","external":true,"merged":0,"open":1},{"repo":"i-am-bee/beeai-framework","external":true,"merged":0,"open":1},{"repo":"kirodotdev/KiroCrew","external":true,"merged":0,"open":1},{"repo":"llm-d/llm-d-router","external":true,"merged":0,"open":1},{"repo":"LodyAI/Lody","external":true,"merged":0,"open":1},{"repo":"lurui1997/agents-course","external":false,"merged":0,"open":1},{"repo":"lurui1997/divination","external":false,"merged":0,"open":1},{"repo":"makeplane/plane","external":true,"merged":0,"open":1},{"repo":"mark3labs/mcp-go","external":true,"merged":0,"open":1},{"repo":"MetaCubeX/mihomo","external":true,"merged":0,"open":1},{"repo":"ModelEngine-Group/nexent","external":true,"merged":0,"open":1},{"repo":"modelscope/evalscope","external":true,"merged":0,"open":1},{"repo":"NousResearch/hermes-agent","external":true,"merged":0,"open":1},{"repo":"nsqio/go-nsq","external":true,"merged":0,"open":1},{"repo":"oxigraph/oxigraph","external":true,"merged":0,"open":1},{"repo":"py-pdf/pypdf","external":true,"merged":0,"open":1},{"repo":"pydantic/logfire","external":true,"merged":0,"open":1},{"repo":"Python-Markdown/markdown","external":true,"merged":0,"open":1},{"repo":"ramnnn2006/constare","external":true,"merged":0,"open":1},{"repo":"run-llama/llama-agents","external":true,"merged":0,"open":1},{"repo":"sgl-project/sglang","external":true,"merged":0,"open":1},{"repo":"Significant-Gravitas/AutoGPT","external":true,"merged":0,"open":1},{"repo":"study8677/repobrain","external":true,"merged":0,"open":1},{"repo":"superplanehq/superplane","external":true,"merged":0,"open":1},{"repo":"t8y2/dbx","external":true,"merged":0,"open":1},{"repo":"THU-MAIC/OpenMAIC","external":true,"merged":0,"open":1},{"repo":"tikv/pd","external":true,"merged":0,"open":1},{"repo":"tk-reawakened/rpgtoolkit-reawakened","external":true,"merged":0,"open":1},{"repo":"unclecode/crawl4ai","external":true,"merged":0,"open":1},{"repo":"vavallee/bindery","external":true,"merged":0,"open":1},{"repo":"vllm-project/vllm","external":true,"merged":0,"open":1},{"repo":"volcengine/OpenViking","external":true,"merged":0,"open":1},{"repo":"web-infra-dev/rslint","external":true,"merged":0,"open":1}],"recentMerged":[{"repo":"llmmanorg/llmman","number":1341,"title":"fix(launch): find agents installed in ~/.local/bin and ~/.kimi-code/bin","url":"https://github.com/llmmanorg/llmman/pull/1341","mergedAt":"2026-12-31T09:24:47Z","mergedLocal":"2026-12-31 17:24","external":true},{"repo":"zhayujie/CowAgent","number":4847,"title":"fix(skill): read skills_config.json as utf-8-sig when recording hub fields","url":"https://github.com/zhayujie/CowAgent/pull/4847","mergedAt":"2026-12-31T09:22:26Z","mergedLocal":"2026-12-31 17:22","external":true},{"repo":"zhayujie/CowAgent","number":4869,"title":"fix(assets): keep the Gitee username when enabling git sync","url":"https://github.com/zhayujie/CowAgent/pull/4869","mergedAt":"2026-12-31T08:12:16Z","mergedLocal":"2026-12-31 16:12","external":true},{"repo":"awslabs/cli-agent-orchestrator","number":2218,"title":"fix(memory): normalize naive now and clamp NaN bm25 in score_memory","url":"https://github.com/awslabs/cli-agent-orchestrator/pull/2218","mergedAt":"2026-12-31T08:06:26Z","mergedLocal":"2026-12-31 16:06","external":true},{"repo":"p10node/office-engine","number":1502,"title":"fix(xlsx): default omitted weekend argument to Saturday-Sunday in NETWORKDAYS.INTL and WORKDAY.INTL","url":"https://github.com/p10node/office-engine/pull/1502","mergedAt":"2026-12-31T07:49:58Z","mergedLocal":"2026-12-31 15:49","external":true},{"repo":"lurui1997/pica","number":37,"title":"fix(masking): reject mistyped masking settings and unknown rule actions","url":"https://github.com/lurui1997/pica/pull/37","mergedAt":"2026-12-31T07:45:13Z","mergedLocal":"2026-12-31 15:45","external":false},{"repo":"lurui1997/pica","number":36,"title":"fix(tasks): reject empty or non-text comments and unknown tasks","url":"https://github.com/lurui1997/pica/pull/36","mergedAt":"2026-12-31T07:44:35Z","mergedLocal":"2026-12-31 15:44","external":false},{"repo":"lurui1997/pica","number":35,"title":"fix(runtimes): reject invalid status, slot, latency, and text fields when updating runtimes","url":"https://github.com/lurui1997/pica/pull/35","mergedAt":"2026-12-31T07:43:59Z","mergedLocal":"2026-12-31 15:43","external":false},{"repo":"lurui1997/pica","number":34,"title":"fix(runtimes): reject unknown kinds, protocols, and invalid slot counts when creating runtimes","url":"https://github.com/lurui1997/pica/pull/34","mergedAt":"2026-12-31T07:43:22Z","mergedLocal":"2026-12-31 15:43","external":false},{"repo":"lurui1997/pica","number":33,"title":"fix(tasks): reject unknown risk levels, action types, and statuses","url":"https://github.com/lurui1997/pica/pull/33","mergedAt":"2026-12-31T07:42:47Z","mergedLocal":"2026-12-31 15:42","external":false},{"repo":"lurui1997/pica","number":32,"title":"fix(projects): reject mistyped fields and invalid budgets when updating projects","url":"https://github.com/lurui1997/pica/pull/32","mergedAt":"2026-12-31T07:42:09Z","mergedLocal":"2026-12-31 15:42","external":false},{"repo":"lurui1997/pica","number":31,"title":"fix(projects): reject negative or non-numeric budgets when creating projects","url":"https://github.com/lurui1997/pica/pull/31","mergedAt":"2026-12-31T07:41:26Z","mergedLocal":"2026-12-31 15:41","external":false},{"repo":"lurui1997/aether-control","number":27,"title":"fix(api): reject non-text approval notes","url":"https://github.com/lurui1997/aether-control/pull/27","mergedAt":"2026-12-31T07:40:28Z","mergedLocal":"2026-12-31 15:40","external":false},{"repo":"lurui1997/aether-control","number":26,"title":"fix(api): reject boolean, array, and object budgets when creating agents","url":"https://github.com/lurui1997/aether-control/pull/26","mergedAt":"2026-12-31T07:39:59Z","mergedLocal":"2026-12-31 15:39","external":false},{"repo":"lurui1997/aether-control","number":25,"title":"fix(api): reject non-text tags and goal ids when creating tasks","url":"https://github.com/lurui1997/aether-control/pull/25","mergedAt":"2026-12-31T07:38:27Z","mergedLocal":"2026-12-31 15:38","external":false},{"repo":"lurui1997/aether-control","number":24,"title":"fix(api): reject non-text or blank task fields when creating tasks","url":"https://github.com/lurui1997/aether-control/pull/24","mergedAt":"2026-12-31T07:37:58Z","mergedLocal":"2026-12-31 15:37","external":false},{"repo":"lurui1997/clear","number":21,"title":"fix(draft): recognize a greeting that follows the name and a comma","url":"https://github.com/lurui1997/clear/pull/21","mergedAt":"2026-12-31T07:37:15Z","mergedLocal":"2026-12-31 15:37","external":false},{"repo":"lurui1997/clear","number":20,"title":"fix(draft): address 干妈, 后妈, and 大妈 by name instead of as parents","url":"https://github.com/lurui1997/clear/pull/20","mergedAt":"2026-12-31T07:36:53Z","mergedLocal":"2026-12-31 15:36","external":false},{"repo":"lurui1997/GeekTrend","number":19,"title":"fix(pages): ignore negative counts, invalid confidence, and non-object contributors","url":"https://github.com/lurui1997/GeekTrend/pull/19","mergedAt":"2026-12-31T07:22:29Z","mergedLocal":"2026-12-31 15:22","external":false},{"repo":"lurui1997/snowline","number":15,"title":"fix(profile): ignore invalid cloud experience and coin values when merging","url":"https://github.com/lurui1997/snowline/pull/15","mergedAt":"2026-12-31T07:22:12Z","mergedLocal":"2026-12-31 15:22","external":false},{"repo":"lurui1997/snowline","number":14,"title":"fix(profile): validate saved profile names, balances, owned items, and equipped slots","url":"https://github.com/lurui1997/snowline/pull/14","mergedAt":"2026-12-31T07:21:57Z","mergedLocal":"2026-12-31 15:21","external":false},{"repo":"lurui1997/vein","number":17,"title":"fix(import): validate document layout, theme, and timestamps in backups","url":"https://github.com/lurui1997/vein/pull/17","mergedAt":"2026-12-31T07:21:34Z","mergedLocal":"2026-12-31 15:21","external":false},{"repo":"lurui1997/vein","number":16,"title":"fix(storage): drop stored documents that fail backup validation","url":"https://github.com/lurui1997/vein/pull/16","mergedAt":"2026-12-31T07:21:19Z","mergedLocal":"2026-12-31 15:21","external":false},{"repo":"lurui1997/shisui","number":29,"title":"fix(rss): avoid splitting Unicode characters in truncated snippets","url":"https://github.com/lurui1997/shisui/pull/29","mergedAt":"2026-12-31T07:20:54Z","mergedLocal":"2026-12-31 15:20","external":false},{"repo":"lurui1997/read-life","number":25,"title":"fix(export): guard CSV formulas that start after leading whitespace","url":"https://github.com/lurui1997/read-life/pull/25","mergedAt":"2026-12-31T07:20:36Z","mergedLocal":"2026-12-31 15:20","external":false},{"repo":"lurui1997/read-life","number":24,"title":"fix(vault): avoid splitting Unicode characters in truncated note titles","url":"https://github.com/lurui1997/read-life/pull/24","mergedAt":"2026-12-31T07:20:10Z","mergedLocal":"2026-12-31 15:20","external":false},{"repo":"lurui1997/opc-multi-agent","number":19,"title":"fix(api): reject non-text skill descriptions","url":"https://github.com/lurui1997/opc-multi-agent/pull/19","mergedAt":"2026-12-31T07:19:40Z","mergedLocal":"2026-12-31 15:19","external":false},{"repo":"lurui1997/opc-multi-agent","number":18,"title":"fix(api): reject non-text task comments","url":"https://github.com/lurui1997/opc-multi-agent/pull/18","mergedAt":"2026-12-31T07:19:20Z","mergedLocal":"2026-12-31 15:19","external":false},{"repo":"lurui1997/aether-control","number":23,"title":"fix(api): reject non-string tools, MCP servers, and manager ids when creating agents","url":"https://github.com/lurui1997/aether-control/pull/23","mergedAt":"2026-12-31T07:14:40Z","mergedLocal":"2026-12-31 15:14","external":false},{"repo":"lurui1997/automate-everything","number":19,"title":"fix(files): ignore snapshots whose file table is malformed","url":"https://github.com/lurui1997/automate-everything/pull/19","mergedAt":"2026-12-31T07:13:57Z","mergedLocal":"2026-12-31 15:13","external":false},{"repo":"lurui1997/automate-everything","number":18,"title":"fix(apps): reject imported app names and project hints with control characters","url":"https://github.com/lurui1997/automate-everything/pull/18","mergedAt":"2026-12-31T06:57:53Z","mergedLocal":"2026-12-31 14:57","external":false},{"repo":"lurui1997/pica","number":30,"title":"fix(remote): reject unknown modes and mistyped remote access fields","url":"https://github.com/lurui1997/pica/pull/30","mergedAt":"2026-12-31T06:57:37Z","mergedLocal":"2026-12-31 14:57","external":false},{"repo":"lurui1997/pica","number":29,"title":"fix(providers): keep provider ids and require a boolean enabled flag on updates","url":"https://github.com/lurui1997/pica/pull/29","mergedAt":"2026-12-31T06:57:11Z","mergedLocal":"2026-12-31 14:57","external":false},{"repo":"lurui1997/pica","number":28,"title":"fix(runtimes): keep runtime identity and tenant on updates","url":"https://github.com/lurui1997/pica/pull/28","mergedAt":"2026-12-31T06:56:35Z","mergedLocal":"2026-12-31 14:56","external":false},{"repo":"lurui1997/pica","number":27,"title":"fix(projects): keep project identity, tenant, and spend counters on updates","url":"https://github.com/lurui1997/pica/pull/27","mergedAt":"2026-12-31T06:56:12Z","mergedLocal":"2026-12-31 14:56","external":false},{"repo":"lurui1997/pica","number":26,"title":"fix(tenants): keep an explicit zero monthly budget and reject negative budgets","url":"https://github.com/lurui1997/pica/pull/26","mergedAt":"2026-12-31T06:55:44Z","mergedLocal":"2026-12-31 14:55","external":false},{"repo":"lurui1997/pica","number":25,"title":"fix(tokens): reject token lifetimes that overflow the expiry date","url":"https://github.com/lurui1997/pica/pull/25","mergedAt":"2026-12-31T06:55:16Z","mergedLocal":"2026-12-31 14:55","external":false},{"repo":"lurui1997/pica","number":24,"title":"fix(tokens): keep an explicit zero daily budget and reject negative budgets","url":"https://github.com/lurui1997/pica/pull/24","mergedAt":"2026-12-31T06:54:46Z","mergedLocal":"2026-12-31 14:54","external":false},{"repo":"lurui1997/aether-control","number":22,"title":"fix(api): reject unknown adapters and mistyped fields when creating agents","url":"https://github.com/lurui1997/aether-control/pull/22","mergedAt":"2026-12-31T06:38:27Z","mergedLocal":"2026-12-31 14:38","external":false},{"repo":"lurui1997/aether-control","number":21,"title":"fix(api): reject agent updates whose fields have the wrong type","url":"https://github.com/lurui1997/aether-control/pull/21","mergedAt":"2026-12-31T06:37:25Z","mergedLocal":"2026-12-31 14:37","external":false}],"openPrs":[{"repo":"sgl-project/sglang","number":61379,"title":"[Fix] [CPU] activation: guard empty inputs before numel()/size(-1) division","url":"https://github.com/sgl-project/sglang/pull/61379","draft":false,"ci":"failing","review":"review_required","mergeableState":"unknown","flags":["FAILING_CI"],"createdAt":"2026-12-25T03:17:19Z","updatedAt":"2026-12-25T03:17:57Z","ageDays":6.3,"status":"FAILING_CI","external":true},{"repo":"Arize-ai/openinference","number":4938,"title":"fix(dspy): record tool calls and result IDs in LLM span input messages","url":"https://github.com/Arize-ai/openinference/pull/4938","draft":false,"ci":"failing","review":"review_required","mergeableState":"blocked","flags":["FAILING_CI"],"createdAt":"2026-12-28T02:42:06Z","updatedAt":"2026-12-28T02:54:01Z","ageDays":3.3,"status":"FAILING_CI","external":true},{"repo":"t8y2/dbx","number":18122,"title":"fix(connection): include folder path in import deduplication identity","url":"https://github.com/t8y2/dbx/pull/18122","draft":false,"ci":"failing","review":"none","mergeableState":"unstable","flags":["FAILING_CI"],"createdAt":"2026-12-29T03:22:17Z","updatedAt":"2026-12-29T03:31:10Z","ageDays":2.3,"status":"FAILING_CI","external":true},{"repo":"Significant-Gravitas/AutoGPT","number":18809,"title":"fix(request): keep a percent-encoded ampersand in the request path","url":"https://github.com/Significant-Gravitas/AutoGPT/pull/18809","draft":false,"ci":"failing","review":"none","mergeableState":"behind","flags":["FAILING_CI"],"createdAt":"2026-12-28T12:37:26Z","updatedAt":"2026-12-29T04:01:18Z","ageDays":2.9,"status":"FAILING_CI","external":true},{"repo":"paperclipai/paperclip","number":27737,"title":"fix(recovery): anchor dateless quota resets to run timestamp and honor passed persisted resets","url":"https://github.com/paperclipai/paperclip/pull/27737","draft":false,"ci":"failing","review":"none","mergeableState":"unstable","flags":["FAILING_CI"],"createdAt":"2026-12-29T03:30:22Z","updatedAt":"2026-12-29T06:21:10Z","ageDays":2.3,"status":"FAILING_CI","external":true},{"repo":"tikv/pd","number":12114,"title":"statistics: fix bucket heat inheritance for unbounded end keys","url":"https://github.com/tikv/pd/pull/12114","draft":false,"ci":"failing","review":"approved","mergeableState":"blocked","flags":["FAILING_CI"],"createdAt":"2026-12-29T06:24:42Z","updatedAt":"2026-12-29T06:29:11Z","ageDays":2.2,"status":"FAILING_CI","external":true},{"repo":"kirodotdev/KiroCrew","number":58239,"title":"fix(session-pid): refuse publishing recycled or exited pid start tokens","url":"https://github.com/kirodotdev/KiroCrew/pull/58239","draft":false,"ci":"failing","review":"none","mergeableState":"unknown","flags":["FAILING_CI"],"createdAt":"2026-12-24T05:59:59Z","updatedAt":"2026-12-29T14:59:30Z","ageDays":7.2,"status":"FAILING_CI","external":true},{"repo":"vavallee/bindery","number":4793,"title":"fix(indexer): read author attribution against the full subtitle title (#4775)","url":"https://github.com/vavallee/bindery/pull/4793","draft":false,"ci":"failing","review":"changes_requested","mergeableState":"behind","flags":["FAILING_CI","CHANGES_REQUESTED"],"createdAt":"2026-12-29T06:13:02Z","updatedAt":"2026-12-30T19:17:46Z","ageDays":2.2,"status":"FAILING_CI","external":true},{"repo":"study8677/repobrain","number":524,"title":"fix(mcp): close entered session and transport when MCP connect fails","url":"https://github.com/study8677/repobrain/pull/524","draft":false,"ci":"failing","review":"changes_requested","mergeableState":"unstable","flags":["FAILING_CI","CHANGES_REQUESTED"],"createdAt":"2026-12-31T07:23:11Z","updatedAt":"2026-12-31T07:35:54Z","ageDays":0.1,"status":"FAILING_CI","external":true},{"repo":"vllm-project/semantic-router","number":10921,"title":"[Bug] Preserve workflow role access_list across compile and decompile","url":"https://github.com/vllm-project/semantic-router/pull/10921","draft":false,"ci":"failing","review":"review_required","mergeableState":"blocked","flags":["FAILING_CI"],"createdAt":"2026-12-31T07:27:27Z","updatedAt":"2026-12-31T08:55:19Z","ageDays":0.1,"status":"FAILING_CI","external":true},{"repo":"vllm-project/semantic-router","number":10920,"title":"[Bug] Preserve unquoted YAML date scalars as strings","url":"https://github.com/vllm-project/semantic-router/pull/10920","draft":false,"ci":"failing","review":"review_required","mergeableState":"blocked","flags":["FAILING_CI"],"createdAt":"2026-12-31T07:25:30Z","updatedAt":"2026-12-31T08:55:23Z","ageDays":0.1,"status":"FAILING_CI","external":true},{"repo":"comet-ml/opik","number":10695,"title":"[issue-10612] [SDK] fix: report parked messages when flush cannot deliver them","url":"https://github.com/comet-ml/opik/pull/10695","draft":false,"ci":"passing","review":"changes_requested","mergeableState":"blocked","flags":["CHANGES_REQUESTED"],"createdAt":"2026-12-23T09:21:33Z","updatedAt":"2026-12-24T14:28:23Z","ageDays":8,"status":"CHANGES_REQUESTED","external":true},{"repo":"comet-ml/opik","number":10734,"title":"[NA] [SDK] fix: end Bedrock spans when streams or bodies are dropped unread","url":"https://github.com/comet-ml/opik/pull/10734","draft":false,"ci":"passing","review":"changes_requested","mergeableState":"blocked","flags":["CHANGES_REQUESTED"],"createdAt":"2026-12-24T04:21:36Z","updatedAt":"2026-12-25T02:33:30Z","ageDays":7.2,"status":"CHANGES_REQUESTED","external":true},{"repo":"comet-ml/opik","number":10735,"title":"[NA] [SDK] fix: end Mistral stream spans on next(), context exit, and abandoned streams","url":"https://github.com/comet-ml/opik/pull/10735","draft":false,"ci":"passing","review":"changes_requested","mergeableState":"blocked","flags":["CHANGES_REQUESTED"],"createdAt":"2026-12-24T04:26:17Z","updatedAt":"2026-12-25T03:39:53Z","ageDays":7.2,"status":"CHANGES_REQUESTED","external":true},{"repo":"awslabs/cli-agent-orchestrator","number":2202,"title":"fix(vault): ignore multi-backtick inline code spans when extracting links","url":"https://github.com/awslabs/cli-agent-orchestrator/pull/2202","draft":false,"ci":"passing","review":"changes_requested","mergeableState":"blocked","flags":["CHANGES_REQUESTED"],"createdAt":"2026-12-30T16:25:00Z","updatedAt":"2026-12-31T06:08:04Z","ageDays":0.7,"status":"CHANGES_REQUESTED","external":true},{"repo":"AlexsJones/llmfit","number":1546,"title":"fix(providers): normalize MLX_LM_HOST consistently across provider, bench, and CLI","url":"https://github.com/AlexsJones/llmfit/pull/1546","draft":false,"ci":"passing","review":"changes_requested","mergeableState":"unstable","flags":["CHANGES_REQUESTED"],"createdAt":"2026-12-31T06:58:10Z","updatedAt":"2026-12-31T07:37:01Z","ageDays":0.1,"status":"CHANGES_REQUESTED","external":true},{"repo":"prime-radiant-inc/evener","number":10345,"title":"fix(dev): record failing subtests in mutation results","url":"https://github.com/prime-radiant-inc/evener/pull/10345","draft":false,"ci":"passing","review":"approved","mergeableState":"dirty","flags":["CONFLICTS"],"createdAt":"2026-12-29T12:22:25Z","updatedAt":"2026-12-30T01:16:04Z","ageDays":1.9,"status":"CONFLICTS","external":true},{"repo":"llmmanorg/llmman","number":1373,"title":"fix(serve): name the option that has the wrong type instead of ignoring it","url":"https://github.com/llmmanorg/llmman/pull/1373","draft":true,"ci":"passing","review":"review_required","mergeableState":"dirty","flags":["CONFLICTS"],"createdAt":"2026-12-31T07:48:30Z","updatedAt":"2026-12-31T09:10:00Z","ageDays":0.1,"status":"CONFLICTS","external":true},{"repo":"ComposioHQ/awesome-claude-skills","number":168,"title":"Add API Documentation Generator, Customer Support Classifier, Newsletter Curator","url":"https://github.com/ComposioHQ/awesome-claude-skills/pull/168","draft":false,"ci":"none","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-02-09T09:09:11Z","updatedAt":"2026-02-09T09:09:11Z","ageDays":325,"status":"READY_WAITING","external":true},{"repo":"ComposioHQ/awesome-claude-skills","number":169,"title":"Implement skill lifecycle management system (Issue #142)","url":"https://github.com/ComposioHQ/awesome-claude-skills/pull/169","draft":false,"ci":"none","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-02-09T09:25:27Z","updatedAt":"2026-02-09T09:25:27Z","ageDays":325,"status":"READY_WAITING","external":true},{"repo":"AppFlowy-IO/AppFlowy","number":8904,"title":"feat: add a setting to hide sub-pages in the sidebar","url":"https://github.com/AppFlowy-IO/AppFlowy/pull/8904","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-07-30T09:18:20Z","updatedAt":"2026-08-31T03:51:31Z","ageDays":154,"status":"READY_WAITING","external":true},{"repo":"holasoymalva/deepseek-cli","number":28,"title":"Fix missing `deepseek` binary after npm install","url":"https://github.com/holasoymalva/deepseek-cli/pull/28","draft":false,"ci":"none","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-09-21T09:46:44Z","updatedAt":"2026-09-21T09:46:44Z","ageDays":101,"status":"READY_WAITING","external":true},{"repo":"makeplane/plane","number":9510,"title":"test(space): pin 404 contract for public board routes with unknown anchor","url":"https://github.com/makeplane/plane/pull/9510","draft":false,"ci":"pending","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-07-30T06:25:16Z","updatedAt":"2026-12-08T12:29:50Z","ageDays":154.2,"status":"READY_WAITING","external":true},{"repo":"ollama/ollama","number":20262,"title":"cmd: unescape dragged image paths","url":"https://github.com/ollama/ollama/pull/20262","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-08T03:53:57Z","updatedAt":"2026-12-18T09:29:14Z","ageDays":23.3,"status":"READY_WAITING","external":true},{"repo":"huggingface/lighteval","number":1564,"title":"docs: show the local LoRA YAML accelerate accepts","url":"https://github.com/huggingface/lighteval/pull/1564","draft":false,"ci":"none","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-08T03:34:56Z","updatedAt":"2026-12-18T09:29:22Z","ageDays":23.3,"status":"READY_WAITING","external":true},{"repo":"ollama/ollama","number":20614,"title":"openai: keep reasoning_effort xhigh on native chat templates","url":"https://github.com/ollama/ollama/pull/20614","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-17T09:16:38Z","updatedAt":"2026-12-18T09:29:31Z","ageDays":14,"status":"READY_WAITING","external":true},{"repo":"ollama/ollama","number":20660,"title":"server: clear Content-Range and Content-Length on pre-body cloud proxy 502","url":"https://github.com/ollama/ollama/pull/20660","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-18T09:15:25Z","updatedAt":"2026-12-20T02:38:41Z","ageDays":13,"status":"READY_WAITING","external":true},{"repo":"ggml-org/llama.cpp","number":35667,"title":"ui: fix invalid max-width calc on the phone model selector","url":"https://github.com/ggml-org/llama.cpp/pull/35667","draft":false,"ci":"passing","review":"review_required","mergeableState":"unknown","flags":[],"createdAt":"2026-12-23T09:45:12Z","updatedAt":"2026-12-23T09:47:10Z","ageDays":8,"status":"READY_WAITING","external":true},{"repo":"vllm-project/vllm","number":72646,"title":"[Bugfix] Hold ports chosen by get_open_port until the listener binds","url":"https://github.com/vllm-project/vllm/pull/72646","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-08T03:53:46Z","updatedAt":"2026-12-24T03:20:19Z","ageDays":23.3,"status":"READY_WAITING","external":true},{"repo":"ggml-org/llama.cpp","number":35750,"title":"ui: keep parameter names aligned when expanding templates with empty values","url":"https://github.com/ggml-org/llama.cpp/pull/35750","draft":false,"ci":"passing","review":"review_required","mergeableState":"unknown","flags":[],"createdAt":"2026-12-24T04:11:47Z","updatedAt":"2026-12-24T04:12:08Z","ageDays":7.2,"status":"READY_WAITING","external":true},{"repo":"run-llama/llama-agents","number":989,"title":"fix(workflows): correlate waiter_event with per-wait waiter_id and ignore timed-out waiters","url":"https://github.com/run-llama/llama-agents/pull/989","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-24T04:26:13Z","updatedAt":"2026-12-24T04:26:16Z","ageDays":7.2,"status":"READY_WAITING","external":true},{"repo":"docling-project/docling","number":6155,"title":"fix(csv): detect the delimiter when a quoted first field is longer than the sniff sample","url":"https://github.com/docling-project/docling/pull/6155","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-23T08:54:23Z","updatedAt":"2026-12-24T06:41:11Z","ageDays":8,"status":"READY_WAITING","external":true},{"repo":"volcengine/OpenViking","number":9834,"title":"fix(session): preserve trajectory extraction when existing case edits target immutable fields","url":"https://github.com/volcengine/OpenViking/pull/9834","draft":false,"ci":"pending","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-24T05:07:47Z","updatedAt":"2026-12-24T08:02:48Z","ageDays":7.2,"status":"READY_WAITING","external":true},{"repo":"superplanehq/superplane","number":10335,"title":"fix(mcp): enforce 1-200 integer range for get_task_report limit","url":"https://github.com/superplanehq/superplane/pull/10335","draft":false,"ci":"passing","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-24T09:25:42Z","updatedAt":"2026-12-24T09:25:42Z","ageDays":7,"status":"READY_WAITING","external":true},{"repo":"strands-agents/harness-sdk","number":7484,"title":"fix(a2a): keep Strands media formats when converting A2A file parts back (python)","url":"https://github.com/strands-agents/harness-sdk/pull/7484","draft":false,"ci":"pending","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-23T09:21:33Z","updatedAt":"2026-12-24T12:13:41Z","ageDays":8,"status":"READY_WAITING","external":true},{"repo":"strands-agents/harness-sdk","number":7506,"title":"fix(sandbox): group shell command after cd so missing cwd aborts compound commands","url":"https://github.com/strands-agents/harness-sdk/pull/7506","draft":false,"ci":"pending","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-24T04:20:35Z","updatedAt":"2026-12-25T02:49:12Z","ageDays":7.2,"status":"READY_WAITING","external":true},{"repo":"strands-agents/harness-sdk","number":7524,"title":"fix(graph): keep a TimeoutError raised by a node from being reported as the node timeout (python)","url":"https://github.com/strands-agents/harness-sdk/pull/7524","draft":false,"ci":"pending","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-25T02:57:15Z","updatedAt":"2026-12-25T02:57:45Z","ageDays":6.3,"status":"READY_WAITING","external":true},{"repo":"docling-project/docling","number":6204,"title":"fix(asciidoc): read cross references as links","url":"https://github.com/docling-project/docling/pull/6204","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-24T04:12:05Z","updatedAt":"2026-12-25T10:11:53Z","ageDays":7.2,"status":"READY_WAITING","external":true},{"repo":"docling-project/docling","number":6239,"title":"fix(xlsx): keep the lines of a multi-line chart title apart","url":"https://github.com/docling-project/docling/pull/6239","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-25T02:36:22Z","updatedAt":"2026-12-25T10:17:54Z","ageDays":6.3,"status":"READY_WAITING","external":true},{"repo":"deepset-ai/haystack-core-integrations","number":4568,"title":"fix(markitdown): pass ByteStream.mime_type to MarkItDown","url":"https://github.com/deepset-ai/haystack-core-integrations/pull/4568","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-26T02:33:59Z","updatedAt":"2026-12-26T02:35:50Z","ageDays":5.3,"status":"READY_WAITING","external":true},{"repo":"mcp-use/mcp-use","number":3343,"title":"fix(cli): keep relative import prefix for dot-prefixed mcp-env entry paths","url":"https://github.com/mcp-use/mcp-use/pull/3343","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-26T02:35:20Z","updatedAt":"2026-12-26T09:18:13Z","ageDays":5.3,"status":"READY_WAITING","external":true},{"repo":"unclecode/crawl4ai","number":2845,"title":"fix(cache): decode head bytes using response charset in CacheValidator","url":"https://github.com/unclecode/crawl4ai/pull/2845","draft":false,"ci":"none","review":"none","mergeableState":"unstable","flags":[],"createdAt":"2026-12-27T02:35:48Z","updatedAt":"2026-12-27T02:35:48Z","ageDays":4.3,"status":"READY_WAITING","external":true},{"repo":"mcp-use/mcp-use","number":3344,"title":"fix(server): guard MCP_USE_OAUTH_DEBUG and omit non-JWT token preview","url":"https://github.com/mcp-use/mcp-use/pull/3344","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-26T02:57:34Z","updatedAt":"2026-12-27T03:00:49Z","ageDays":5.3,"status":"READY_WAITING","external":true},{"repo":"ramnnn2006/constare","number":89,"title":"fix(casefile): scan case files in symlinked directories","url":"https://github.com/ramnnn2006/constare/pull/89","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-28T12:28:11Z","updatedAt":"2026-12-28T12:47:16Z","ageDays":2.9,"status":"READY_WAITING","external":true},{"repo":"api7/aisix","number":1600,"title":"fix(proxy): default ProxyState config_apply_age probe to fail-closed","url":"https://github.com/api7/aisix/pull/1600","draft":false,"ci":"passing","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-29T02:20:10Z","updatedAt":"2026-12-29T02:23:18Z","ageDays":2.3,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":877,"title":"fix(herdr,codex): detect --approve-for-me as auto permission mode (GitHub: boonguan)","url":"https://github.com/yetone/alma/pull/877","draft":false,"ci":"passing","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-28T07:36:46Z","updatedAt":"2026-12-29T03:05:31Z","ageDays":3.1,"status":"READY_WAITING","external":true},{"repo":"ModelEngine-Group/nexent","number":4754,"title":"fix(deploy): disable MSYS2 env path conversion in Git Bash","url":"https://github.com/ModelEngine-Group/nexent/pull/4754","draft":false,"ci":"none","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-29T03:18:13Z","updatedAt":"2026-12-29T03:18:14Z","ageDays":2.3,"status":"READY_WAITING","external":true},{"repo":"ag2ai/ag2","number":3930,"title":"fix(eval): keep every feedback that shares a key in compute_diff","url":"https://github.com/ag2ai/ag2/pull/3930","draft":false,"ci":"passing","review":"review_required","mergeableState":"behind","flags":[],"createdAt":"2026-12-25T02:33:43Z","updatedAt":"2026-12-29T03:43:00Z","ageDays":6.3,"status":"READY_WAITING","external":true},{"repo":"bruin-data/ingestr","number":1623,"title":"fix(sqs): stop waiting to send results after cancellation","url":"https://github.com/bruin-data/ingestr/pull/1623","draft":false,"ci":"none","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-29T06:26:52Z","updatedAt":"2026-12-29T06:28:21Z","ageDays":2.2,"status":"READY_WAITING","external":true},{"repo":"vllm-project/aibrix","number":4084,"title":"[Bug][KV Cache] Guard placement refresh against malformed cluster metadata","url":"https://github.com/vllm-project/aibrix/pull/4084","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-29T06:59:09Z","updatedAt":"2026-12-29T06:59:14Z","ageDays":2.1,"status":"READY_WAITING","external":true},{"repo":"docling-project/docling","number":6117,"title":"fix(calendar): decode vCalendar 1.0 quoted-printable values and soft line breaks","url":"https://github.com/docling-project/docling/pull/6117","draft":false,"ci":"passing","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-22T07:56:33Z","updatedAt":"2026-12-29T08:38:34Z","ageDays":9.1,"status":"READY_WAITING","external":true},{"repo":"NousResearch/hermes-agent","number":179062,"title":"fix(persistence): tolerate corrupt model_config when upserting sessions","url":"https://github.com/NousResearch/hermes-agent/pull/179062","draft":false,"ci":"none","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-29T12:16:20Z","updatedAt":"2026-12-29T12:18:33Z","ageDays":1.9,"status":"READY_WAITING","external":true},{"repo":"oxigraph/oxigraph","number":2183,"title":"oxsdatatypes: reject casting 2^63 floats and doubles to integer","url":"https://github.com/oxigraph/oxigraph/pull/2183","draft":false,"ci":"none","review":"none","mergeableState":"unstable","flags":[],"createdAt":"2026-12-29T12:33:23Z","updatedAt":"2026-12-29T12:33:23Z","ageDays":1.9,"status":"READY_WAITING","external":true},{"repo":"prime-radiant-inc/evener","number":10291,"title":"fix(mcp): guard nil transport in connectAndAdmit before Client.Connect","url":"https://github.com/prime-radiant-inc/evener/pull/10291","draft":false,"ci":"passing","review":"approved","mergeableState":"blocked","flags":[],"createdAt":"2026-12-29T03:17:51Z","updatedAt":"2026-12-29T23:58:50Z","ageDays":2.3,"status":"READY_WAITING","external":true},{"repo":"web-infra-dev/rslint","number":2914,"title":"fix(config,scope): honor languageOptions.parserOptions jsxPragma and jsxFragmentName","url":"https://github.com/web-infra-dev/rslint/pull/2914","draft":false,"ci":"pending","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-30T01:48:58Z","updatedAt":"2026-12-30T01:49:04Z","ageDays":1.3,"status":"READY_WAITING","external":true},{"repo":"flectar/mail","number":2043,"title":"fix(jmap): keep formatted descriptions of calendar events","url":"https://github.com/flectar/mail/pull/2043","draft":false,"ci":"none","review":"none","mergeableState":"unstable","flags":[],"createdAt":"2026-12-30T01:51:09Z","updatedAt":"2026-12-30T01:51:09Z","ageDays":1.3,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1344,"title":"fix(mcp): keep short-lived OAuth tokens from looping on re-auth (GitHub: yzphalf)","url":"https://github.com/yetone/alma/pull/1344","draft":false,"ci":"passing","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-30T01:59:15Z","updatedAt":"2026-12-30T01:59:15Z","ageDays":1.3,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1059,"title":"fix(personal): keep active and resumed runs visible in ListRuns (GitHub: sunheyi6)","url":"https://github.com/yetone/alma/pull/1059","draft":false,"ci":"passing","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-29T01:51:00Z","updatedAt":"2026-12-30T03:14:14Z","ageDays":2.3,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":875,"title":"fix(msgtree): do not append off-branch messages to activePath (GitHub: killcerr)","url":"https://github.com/yetone/alma/pull/875","draft":false,"ci":"passing","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-28T07:31:49Z","updatedAt":"2026-12-30T03:14:16Z","ageDays":3.1,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":785,"title":"fix(bots): room lanes inherit the room reasoning effort (GitHub: changAngod)","url":"https://github.com/yetone/alma/pull/785","draft":false,"ci":"passing","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-28T02:07:44Z","updatedAt":"2026-12-30T03:14:19Z","ageDays":3.3,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":493,"title":"fix(desktop-native): clicking alma://thread/.../message/... Markdown links in chat jumps to that message (GitHub: sunheyi6)","url":"https://github.com/yetone/alma/pull/493","draft":false,"ci":"passing","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-27T03:41:47Z","updatedAt":"2026-12-30T03:14:25Z","ageDays":4.3,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":490,"title":"fix(lead): check the 60-child limit before creating a thread or pane (GitHub: alma-releases#1056)","url":"https://github.com/yetone/alma/pull/490","draft":false,"ci":"passing","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-27T03:36:30Z","updatedAt":"2026-12-30T03:14:29Z","ageDays":4.3,"status":"READY_WAITING","external":true},{"repo":"MetaCubeX/mihomo","number":3713,"title":"fix(hysteria2): send TCP response before waiting for client data","url":"https://github.com/MetaCubeX/mihomo/pull/3713","draft":false,"ci":"none","review":"none","mergeableState":"unstable","flags":[],"createdAt":"2026-12-30T06:17:18Z","updatedAt":"2026-12-30T06:17:18Z","ageDays":1.2,"status":"READY_WAITING","external":true},{"repo":"bulwarkmail/webmail","number":2718,"title":"fix(search): match Turkish dotted and dotless i in local searches","url":"https://github.com/bulwarkmail/webmail/pull/2718","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-30T06:23:36Z","updatedAt":"2026-12-30T06:23:36Z","ageDays":1.2,"status":"READY_WAITING","external":true},{"repo":"api7/aisix","number":1596,"title":"feat(audio): record token usage for /v1/audio/speech SSE responses","url":"https://github.com/api7/aisix/pull/1596","draft":false,"ci":"passing","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-28T08:03:12Z","updatedAt":"2026-12-30T06:23:36Z","ageDays":3.1,"status":"READY_WAITING","external":true},{"repo":"nsqio/go-nsq","number":390,"title":"consumer: distribute MaxInFlight remainder across connections","url":"https://github.com/nsqio/go-nsq/pull/390","draft":false,"ci":"none","review":"none","mergeableState":"unstable","flags":[],"createdAt":"2026-12-30T06:25:43Z","updatedAt":"2026-12-30T06:25:43Z","ageDays":1.2,"status":"READY_WAITING","external":true},{"repo":"go-gitea/gitea","number":41297,"title":"fix(org): include bot accounts in team member search","url":"https://github.com/go-gitea/gitea/pull/41297","draft":false,"ci":"pending","review":"approved","mergeableState":"blocked","flags":[],"createdAt":"2026-12-29T06:29:02Z","updatedAt":"2026-12-30T06:32:25Z","ageDays":2.2,"status":"READY_WAITING","external":true},{"repo":"paperclipai/paperclip","number":27796,"title":"fix(records): show latest record changes in database list","url":"https://github.com/paperclipai/paperclip/pull/27796","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-29T12:31:04Z","updatedAt":"2026-12-30T12:12:37Z","ageDays":1.9,"status":"READY_WAITING","external":true},{"repo":"modelscope/evalscope","number":2788,"title":"fix(mmmu): avoid SyntaxError/ValueError when open-ended gold answers start with '['","url":"https://github.com/modelscope/evalscope/pull/2788","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-30T06:37:31Z","updatedAt":"2026-12-30T12:19:15Z","ageDays":1.1,"status":"READY_WAITING","external":true},{"repo":"mostlygeek/llama-swap","number":1584,"title":"swaputil: rewrite query models in multipart requests","url":"https://github.com/mostlygeek/llama-swap/pull/1584","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-30T13:06:25Z","updatedAt":"2026-12-30T13:09:55Z","ageDays":0.9,"status":"READY_WAITING","external":true},{"repo":"py-pdf/pypdf","number":4758,"title":"BUG: Use Unicode characters for ZapfDingbats font metrics","url":"https://github.com/py-pdf/pypdf/pull/4758","draft":false,"ci":"passing","review":"review_required","mergeableState":"unknown","flags":[],"createdAt":"2026-12-30T14:02:50Z","updatedAt":"2026-12-30T14:31:30Z","ageDays":0.8,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1492,"title":"fix(desktop-native): an empty main conversation shows the new-chat hero (GitHub: 7Mrlan)","url":"https://github.com/yetone/alma/pull/1492","draft":false,"ci":"passing","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-30T16:39:53Z","updatedAt":"2026-12-30T16:39:53Z","ageDays":0.7,"status":"READY_WAITING","external":true},{"repo":"LodyAI/Lody","number":5140,"title":"fix(cli): preserve latest explicit human runtime config on automatic inbox continuations","url":"https://github.com/LodyAI/Lody/pull/5140","draft":false,"ci":"passing","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-24T07:39:46Z","updatedAt":"2026-12-31T01:10:30Z","ageDays":7.1,"status":"READY_WAITING","external":true},{"repo":"Zen-Labs-Corp/hatamoto","number":1209,"title":"test(server): ignore base64 MAC when checking age cookie leaks (#1200)","url":"https://github.com/Zen-Labs-Corp/hatamoto/pull/1209","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T01:13:50Z","updatedAt":"2026-12-31T01:13:50Z","ageDays":0.4,"status":"READY_WAITING","external":true},{"repo":"vllm-project/aibrix","number":4129,"title":"[Bug] Keep GPU optimizer replicas when Redis reads fail","url":"https://github.com/vllm-project/aibrix/pull/4129","draft":true,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T01:58:19Z","updatedAt":"2026-12-31T01:59:55Z","ageDays":0.3,"status":"READY_WAITING","external":true},{"repo":"tk-reawakened/rpgtoolkit-reawakened","number":5493,"title":"fix(editor-model,editor-ui): keep newer field drafts typed while revert reads disk","url":"https://github.com/tk-reawakened/rpgtoolkit-reawakened/pull/5493","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-30T12:33:36Z","updatedAt":"2026-12-31T06:13:54Z","ageDays":0.9,"status":"READY_WAITING","external":true},{"repo":"graphistry/pygraphistry","number":3369,"title":"fix(plugins): preserve object, category and bool node ids in layout_graphviz","url":"https://github.com/graphistry/pygraphistry/pull/3369","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-30T12:26:53Z","updatedAt":"2026-12-31T06:17:37Z","ageDays":0.9,"status":"READY_WAITING","external":true},{"repo":"magpie-community/plugins","number":3163,"title":"meoo 0.1.15: a pasted meoo.com cookie finishes its sign-in (#3156)","url":"https://github.com/magpie-community/plugins/pull/3163","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:25:58Z","updatedAt":"2026-12-31T06:25:58Z","ageDays":0.2,"status":"READY_WAITING","external":true},{"repo":"xorbitsai/inference","number":7024,"title":"BUG: match 3D model_format case-insensitively","url":"https://github.com/xorbitsai/inference/pull/7024","draft":false,"ci":"pending","review":"review_required","mergeableState":"unknown","flags":[],"createdAt":"2026-12-31T06:25:45Z","updatedAt":"2026-12-31T06:26:01Z","ageDays":0.2,"status":"READY_WAITING","external":true},{"repo":"Jwuthri/Tracely-ai","number":195,"title":"fix(sdk): preserve Gemini thought parts as thinking blocks","url":"https://github.com/Jwuthri/Tracely-ai/pull/195","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:26:00Z","updatedAt":"2026-12-31T06:26:23Z","ageDays":0.2,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1579,"title":"fix(acp): keep saved effort levels when model selection fails (GitHub: GwenMaxineStacy)","url":"https://github.com/yetone/alma/pull/1579","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:27:14Z","updatedAt":"2026-12-31T06:27:14Z","ageDays":0.2,"status":"READY_WAITING","external":true},{"repo":"xorbitsai/inference","number":7025,"title":"BUG: honor modelscope when world download_hub is auto","url":"https://github.com/xorbitsai/inference/pull/7025","draft":false,"ci":"pending","review":"review_required","mergeableState":"unknown","flags":[],"createdAt":"2026-12-31T06:27:51Z","updatedAt":"2026-12-31T06:28:09Z","ageDays":0.2,"status":"READY_WAITING","external":true},{"repo":"getkimchi/kimchi","number":2262,"title":"fix(lsp): percent-encode file URIs and normalize publishDiagnostics keys","url":"https://github.com/getkimchi/kimchi/pull/2262","draft":false,"ci":"none","review":"none","mergeableState":"unknown","flags":[],"createdAt":"2026-12-30T16:44:34Z","updatedAt":"2026-12-31T06:28:11Z","ageDays":0.7,"status":"READY_WAITING","external":true},{"repo":"traccia-ai/traccia-py","number":165,"title":"fix(eval): reject non-finite and non-serializable values in json_valid","url":"https://github.com/traccia-ai/traccia-py/pull/165","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:28:43Z","updatedAt":"2026-12-31T06:28:43Z","ageDays":0.2,"status":"READY_WAITING","external":true},{"repo":"traccia-ai/traccia-py","number":166,"title":"fix(prompts): validate all required chat variables up front in compile_body","url":"https://github.com/traccia-ai/traccia-py/pull/166","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:30:51Z","updatedAt":"2026-12-31T06:30:51Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"punkpeye/fastmcp","number":812,"title":"fix(openapi): percent-decode JSON Pointer fragments before unescaping","url":"https://github.com/punkpeye/fastmcp/pull/812","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:32:18Z","updatedAt":"2026-12-31T06:32:18Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1582,"title":"fix(desktop-native): load local markdown image paths in lightbox and annotator (GitHub: vigorX777)","url":"https://github.com/yetone/alma/pull/1582","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:33:05Z","updatedAt":"2026-12-31T06:33:05Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"Python-Markdown/markdown","number":1776,"title":"Fix quadratic time for many inline matches in one paragraph","url":"https://github.com/Python-Markdown/markdown/pull/1776","draft":false,"ci":"none","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:33:17Z","updatedAt":"2026-12-31T06:33:17Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"punkpeye/fastmcp","number":813,"title":"fix(openapi): percent-decode component schema refs before lookup","url":"https://github.com/punkpeye/fastmcp/pull/813","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:34:12Z","updatedAt":"2026-12-31T06:34:12Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"DataScienceUIBK/Rankify","number":207,"title":"fix(upr): default use_gpu to CUDA availability, fix requires_grad and numpy.random.seed","url":"https://github.com/DataScienceUIBK/Rankify/pull/207","draft":false,"ci":"none","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:35:36Z","updatedAt":"2026-12-31T06:35:36Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"ENTERPILOT/GoModel","number":1908,"title":"fix(vertex): avoid reusing idempotency keys across embedding batches","url":"https://github.com/ENTERPILOT/GoModel/pull/1908","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:32:10Z","updatedAt":"2026-12-31T06:36:35Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"Zen-Labs-Corp/hatamoto","number":1216,"title":"fix(changeset): exclude moved live URLs, detect branch peer URL clashes, and add single-item conflict check","url":"https://github.com/Zen-Labs-Corp/hatamoto/pull/1216","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:36:40Z","updatedAt":"2026-12-31T06:37:16Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"camelot-dev/camelot","number":985,"title":"[MRG] Validate page range bounds before expanding in _expand_pages_spec","url":"https://github.com/camelot-dev/camelot/pull/985","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:38:00Z","updatedAt":"2026-12-31T06:38:00Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1583,"title":"fix(desktop-native): use window palette for new-session menus in retro themes (GitHub: lemyx)","url":"https://github.com/yetone/alma/pull/1583","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:40:46Z","updatedAt":"2026-12-31T06:40:46Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"Zen-Labs-Corp/hatamoto","number":1217,"title":"fix(admin): emit data-hm-confirm-fields on confirm hm/rowbutton actions","url":"https://github.com/Zen-Labs-Corp/hatamoto/pull/1217","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:47:25Z","updatedAt":"2026-12-31T06:47:26Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"QuantumNous/new-api","number":8905,"title":"fix(relaykit): preserve numbers in OpenAI Chat to Claude and Gemini tool arguments","url":"https://github.com/QuantumNous/new-api/pull/8905","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:37:10Z","updatedAt":"2026-12-31T06:55:04Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"DataScienceUIBK/Rankify","number":208,"title":"fix(inranker): default device to CPU when CUDA is unavailable","url":"https://github.com/DataScienceUIBK/Rankify/pull/208","draft":false,"ci":"none","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:55:09Z","updatedAt":"2026-12-31T06:55:09Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"Jwuthri/Tracely-ai","number":196,"title":"fix(sdk): capture non-streaming reasoning text in OpenAI drop-in","url":"https://github.com/Jwuthri/Tracely-ai/pull/196","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:54:00Z","updatedAt":"2026-12-31T06:55:09Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"magpie-community/plugins","number":3165,"title":"tabbit 0.1.12: a streamed Chat reply cut short after output ends with a note and stop (#2086)","url":"https://github.com/magpie-community/plugins/pull/3165","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:56:03Z","updatedAt":"2026-12-31T06:56:03Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"magpie-community/plugins","number":3166,"title":"warp 0.1.9: a streamed Chat reply cut short after output ends with a note and stop (#2086)","url":"https://github.com/magpie-community/plugins/pull/3166","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:57:23Z","updatedAt":"2026-12-31T06:57:23Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"facelessuser/pymdown-extensions","number":3197,"title":"ProgressBar: avoid NaN crash on fractions overflowing float","url":"https://github.com/facelessuser/pymdown-extensions/pull/3197","draft":false,"ci":"pending","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:57:11Z","updatedAt":"2026-12-31T06:57:26Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"ENTERPILOT/GoModel","number":1909,"title":"fix(providers): avoid reusing idempotency keys across cohere and gemini embedding batches","url":"https://github.com/ENTERPILOT/GoModel/pull/1909","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:57:11Z","updatedAt":"2026-12-31T07:02:18Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"QuantumNous/new-api","number":8906,"title":"fix(relaykit): preserve numbers and reject null objects in Responses helpers","url":"https://github.com/QuantumNous/new-api/pull/8906","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:58:02Z","updatedAt":"2026-12-31T07:02:44Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"mark3labs/mcp-go","number":1719,"title":"fix(client): follow empty-string cursors in ListSkills and IterSkills","url":"https://github.com/mark3labs/mcp-go/pull/1719","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T06:57:54Z","updatedAt":"2026-12-31T07:13:43Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"mostlygeek/llama-swap","number":1592,"title":"config: reject startPort and auto-assigned ports above 65535","url":"https://github.com/mostlygeek/llama-swap/pull/1592","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T07:19:10Z","updatedAt":"2026-12-31T07:22:11Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"THU-MAIC/OpenMAIC","number":2991,"title":"fix(ai): send reasoning_effort for Kimi Coding k3.2-flash on OpenAI-compatible endpoints","url":"https://github.com/THU-MAIC/OpenMAIC/pull/2991","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:44:22Z","updatedAt":"2026-12-31T07:22:28Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1594,"title":"fix(desktop-native): isolate composer slash picker state per composer key (GitHub: vigorX777)","url":"https://github.com/yetone/alma/pull/1594","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T07:23:58Z","updatedAt":"2026-12-31T07:23:58Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"i-am-bee/beeai-framework","number":2312,"title":"fix(tools): decode RFC 6901 JSON Pointer refs in Python OpenAPITool","url":"https://github.com/i-am-bee/beeai-framework/pull/2312","draft":false,"ci":"passing","review":"none","mergeableState":"unstable","flags":[],"createdAt":"2026-12-31T07:26:18Z","updatedAt":"2026-12-31T07:26:31Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1595,"title":"fix(bots): extract AttemptCompletion result for Bot Room replies (GitHub: vigorX777)","url":"https://github.com/yetone/alma/pull/1595","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T07:28:46Z","updatedAt":"2026-12-31T07:28:46Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"Zen-Labs-Corp/hatamoto","number":1219,"title":"fix(branch): mark branch merged inside PublishWhole tx and handle Approve stage race","url":"https://github.com/Zen-Labs-Corp/hatamoto/pull/1219","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T07:29:00Z","updatedAt":"2026-12-31T07:29:00Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"yetone/alma","number":1596,"title":"fix(providers): parse nested supported flags in OpenCode Go model capabilities (GitHub: alma-releases#1180)","url":"https://github.com/yetone/alma/pull/1596","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T07:31:45Z","updatedAt":"2026-12-31T07:31:45Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"srpadmanabhuni/agentest","number":1830,"title":"fix(import): support microsecond epochs and exact integer precision in _ns","url":"https://github.com/srpadmanabhuni/agentest/pull/1830","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:29:09Z","updatedAt":"2026-12-31T07:32:56Z","ageDays":0.2,"status":"READY_WAITING","external":true},{"repo":"srpadmanabhuni/agentest","number":1832,"title":"fix(otlp): raise DecodeError and exit 2 on malformed OTLP protobuf inputs","url":"https://github.com/srpadmanabhuni/agentest/pull/1832","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:56:35Z","updatedAt":"2026-12-31T07:32:57Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"llm-d/llm-d-router","number":6483,"title":"fix(trafficsplit): reject NaN percents and skip non-finite shares in Pick","url":"https://github.com/llm-d/llm-d-router/pull/6483","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T07:38:27Z","updatedAt":"2026-12-31T07:38:37Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"DataScienceUIBK/Rankify","number":209,"title":"fix(blender_reranker): order passages by their own PairRanker scores","url":"https://github.com/DataScienceUIBK/Rankify/pull/209","draft":false,"ci":"none","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T07:41:29Z","updatedAt":"2026-12-31T07:41:29Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"DataScienceUIBK/Rankify","number":210,"title":"fix(transformer_ranker): default device to the available device","url":"https://github.com/DataScienceUIBK/Rankify/pull/210","draft":false,"ci":"none","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T07:41:56Z","updatedAt":"2026-12-31T07:41:56Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"AlexsJones/llmfit","number":1547,"title":"fix(providers): normalize VLLM_HOST and validate VLLM_PORT fallback","url":"https://github.com/AlexsJones/llmfit/pull/1547","draft":false,"ci":"passing","review":"none","mergeableState":"unstable","flags":[],"createdAt":"2026-12-31T07:40:13Z","updatedAt":"2026-12-31T07:42:20Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"pydantic/logfire","number":3131,"title":"fix: keep spans and logs when an integer exceeds Python's str digit limit","url":"https://github.com/pydantic/logfire/pull/3131","draft":false,"ci":"passing","review":"none","mergeableState":"clean","flags":[],"createdAt":"2026-12-31T07:38:32Z","updatedAt":"2026-12-31T07:45:35Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"traccia-ai/traccia-py","number":167,"title":"fix(eval): score dict and list values that are not JSON serializable","url":"https://github.com/traccia-ai/traccia-py/pull/167","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T07:51:50Z","updatedAt":"2026-12-31T07:51:50Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"Zen-Labs-Corp/hatamoto","number":1221,"title":"fix(server): reject preview comment bodies with NUL, control characters or invalid UTF-8","url":"https://github.com/Zen-Labs-Corp/hatamoto/pull/1221","draft":false,"ci":"none","review":"none","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T07:56:56Z","updatedAt":"2026-12-31T07:56:57Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"vllm-project/semantic-router","number":10916,"title":"[Bug] Preserve router observability defaults when tracing omits exporter block","url":"https://github.com/vllm-project/semantic-router/pull/10916","draft":false,"ci":"passing","review":"review_required","mergeableState":"blocked","flags":[],"createdAt":"2026-12-31T06:31:52Z","updatedAt":"2026-12-31T08:55:33Z","ageDays":0.1,"status":"READY_WAITING","external":true},{"repo":"lurui1997/waterline","number":7,"title":"feat: 水线 Waterline 视觉与 3D 泳馆全面升级（Sunlit Natatorium）","url":"https://github.com/lurui1997/waterline/pull/7","draft":false,"ci":"none","review":"none","mergeableState":"clean","createdAt":"2026-12-28T01:53:04Z","updatedAt":"2026-12-28T01:53:04Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/snowline","number":7,"title":"feat: 雪线 Snowline 视觉与 3D 场景全面升级（Swiss Alpine Craft）","url":"https://github.com/lurui1997/snowline/pull/7","draft":false,"ci":"none","review":"none","mergeableState":"clean","createdAt":"2026-12-28T01:53:02Z","updatedAt":"2026-12-28T01:53:02Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/aikipedia","number":41,"title":"feat(deploy): 在推送 global-deploy 后触发 Vercel Deploy Hook","url":"https://github.com/lurui1997/aikipedia/pull/41","draft":false,"ci":"passing","review":"none","mergeableState":"clean","createdAt":"2026-12-28T01:02:58Z","updatedAt":"2026-12-29T05:06:04Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/read-life","number":12,"title":"未登录访客模式默认展示路言七账号，并下线回顾与手册功能","url":"https://github.com/lurui1997/read-life/pull/12","draft":false,"ci":"passing","review":"none","mergeableState":"dirty","createdAt":"2026-12-26T15:04:27Z","updatedAt":"2026-12-26T15:04:27Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/agents-course","number":1,"title":"Split the unit 2.1 code vs JSON diagram into two panels","url":"https://github.com/lurui1997/agents-course/pull/1","draft":false,"ci":"none","review":"none","mergeableState":"clean","createdAt":"2026-12-08T03:34:10Z","updatedAt":"2026-12-08T03:35:16Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/aikipedia","number":31,"title":"fix: 微信电脑版工牌不再被裁成一条","url":"https://github.com/lurui1997/aikipedia/pull/31","draft":false,"ci":"none","review":"none","mergeableState":"dirty","createdAt":"2026-11-15T15:43:45Z","updatedAt":"2026-11-15T15:43:45Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/shisui","number":10,"title":"去掉 Rust 阅读壳页头的 RUST 标签","url":"https://github.com/lurui1997/shisui/pull/10","draft":false,"ci":"none","review":"none","mergeableState":"dirty","createdAt":"2026-11-11T08:02:30Z","updatedAt":"2026-11-11T08:02:30Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/shisui","number":9,"title":"拾穗：去掉访客看到的 RUST 文案","url":"https://github.com/lurui1997/shisui/pull/9","draft":false,"ci":"none","review":"none","mergeableState":"clean","createdAt":"2026-11-11T07:53:16Z","updatedAt":"2026-11-11T07:53:16Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/aikipedia","number":11,"title":"Impeccable critique: 首页对齐 / 间距 / 排版","url":"https://github.com/lurui1997/aikipedia/pull/11","draft":false,"ci":"none","review":"none","mergeableState":"clean","createdAt":"2026-11-06T10:56:38Z","updatedAt":"2026-11-06T10:56:38Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/aikipedia","number":7,"title":"首页左栏身份，关于页改为与我联系","url":"https://github.com/lurui1997/aikipedia/pull/7","draft":false,"ci":"none","review":"none","mergeableState":"dirty","createdAt":"2026-11-04T07:27:31Z","updatedAt":"2026-11-04T10:20:15Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/divination","number":3,"title":"公众号网页授权与个人帐本","url":"https://github.com/lurui1997/divination/pull/3","draft":false,"ci":"passing","review":"none","mergeableState":"dirty","createdAt":"2026-11-01T17:41:21Z","updatedAt":"2026-11-01T17:41:28Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/shisui","number":2,"title":"重做拾穗界面：克制的纸感阅读器","url":"https://github.com/lurui1997/shisui/pull/2","draft":false,"ci":"none","review":"none","mergeableState":"clean","createdAt":"2026-10-26T11:00:57Z","updatedAt":"2026-12-17T09:32:00Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/shisui","number":1,"title":"让系统返回键关闭文章阅读层","url":"https://github.com/lurui1997/shisui/pull/1","draft":false,"ci":"none","review":"none","mergeableState":"clean","createdAt":"2026-10-26T02:10:28Z","updatedAt":"2026-10-26T02:10:28Z","status":"OWN_REPO","external":false},{"repo":"Liz-Kit/lit-reader-internal","number":26,"title":"用目录快照做可解释的订阅推荐","url":"https://github.com/Liz-Kit/lit-reader-internal/pull/26","draft":false,"ci":"passing","review":"none","mergeableState":"dirty","createdAt":"2026-10-24T13:04:49Z","updatedAt":"2026-10-24T14:07:52Z","status":"OWN_REPO","external":false},{"repo":"Liz-Kit/lit-reader-internal","number":25,"title":"引导亮点改成一页四章","url":"https://github.com/Liz-Kit/lit-reader-internal/pull/25","draft":false,"ci":"passing","review":"none","mergeableState":"clean","createdAt":"2026-10-24T12:48:00Z","updatedAt":"2026-10-26T14:47:36Z","status":"OWN_REPO","external":false},{"repo":"Liz-Kit/lit-reader-internal","number":24,"title":"feat: 乐观订阅，后台并发拉取","url":"https://github.com/Liz-Kit/lit-reader-internal/pull/24","draft":false,"ci":"passing","review":"none","mergeableState":"dirty","createdAt":"2026-10-24T12:32:11Z","updatedAt":"2026-10-24T14:07:52Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/cursor_cli_on_centos_7","number":3,"title":"feat: 墨迹成码 — 手写照片 OCR 转行动代码","url":"https://github.com/lurui1997/cursor_cli_on_centos_7/pull/3","draft":true,"ci":"none","review":"none","mergeableState":"blocked","createdAt":"2026-08-11T06:56:21Z","updatedAt":"2026-08-12T08:31:50Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/cursor_cli_on_centos_7","number":2,"title":"feat: 元素防线 — 化学主题网页塔防游戏","url":"https://github.com/lurui1997/cursor_cli_on_centos_7/pull/2","draft":true,"ci":"none","review":"none","mergeableState":"blocked","createdAt":"2026-08-11T06:56:00Z","updatedAt":"2026-08-12T10:42:17Z","status":"OWN_REPO","external":false},{"repo":"lurui1997/cursor_cli_on_centos_7","number":1,"title":"feat: AI 周报助手（目标设定、授权采集、防流水账输出）","url":"https://github.com/lurui1997/cursor_cli_on_centos_7/pull/1","draft":true,"ci":"none","review":"none","mergeableState":"blocked","createdAt":"2026-08-11T06:53:16Z","updatedAt":"2026-08-12T08:41:02Z","status":"OWN_REPO","external":false}]}</script>
+  <script>
+  (function () {
+    "use strict";
+    var STATUS = {
+      FAILING_CI: ["Failing CI", "badge-rose"],
+      CHANGES_REQUESTED: ["Needs Changes", "badge-amber"],
+      CONFLICTS: ["Conflicts", "badge-amber"],
+      READY_WAITING: ["Waiting", "badge-emerald"],
+      OWN_REPO: ["Own Repo", "badge-slate"]
+    };
+    var CHIP_ORDER = [
+      ["", "All"],
+      ["FAILING_CI", "Failing CI"],
+      ["CHANGES_REQUESTED", "Needs Changes"],
+      ["CONFLICTS", "Conflicts"],
+      ["READY_WAITING", "Waiting"],
+      ["OWN_REPO", "Own Repos"]
+    ];
+    var state = { data: null, trendDays: 30, trendScope: "external", feedScope: "external", query: "", status: "" };
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+    // Tooltip positioning (mouse + touch safe)
+    var tip = $("tooltip");
+    function showTip(clientX, clientY, html) {
+      tip.innerHTML = html;
+      tip.style.display = "block";
+      var w = tip.offsetWidth || 180;
+      var h = tip.offsetHeight || 48;
+      var x = Math.max(10, Math.min(window.innerWidth - w - 10, clientX + 12));
+      var y = clientY - h - 12 > 8 ? clientY - h - 12 : Math.min(window.innerHeight - h - 10, clientY + 14);
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+    function hideTip() { tip.style.display = "none"; }
+    document.addEventListener("click", function (ev) {
+      if (!ev.target.closest(".hit-group") && !ev.target.closest(".heat i")) hideTip();
+    });
+
+    // Theme
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      $("themeBtn").textContent = t === "dark" ? "☀ Light" : "☾ Dark";
+      if (state.data) renderTrend();
+    }
+    try { applyTheme(localStorage.getItem("prpilot-theme") || "dark"); } catch (e) { applyTheme("dark"); }
+    $("themeBtn").addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      try { localStorage.setItem("prpilot-theme", next); } catch (e) {}
+      applyTheme(next);
+    });
+
+    function loadData() {
+      var embedded = null;
+      try { embedded = JSON.parse($("prpilot-data").textContent); } catch (e) {}
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        return fetch("data.json", { cache: "no-cache" })
+          .then(function (r) { return r.ok ? r.json() : embedded; })
+          .catch(function () { return embedded; });
+      }
+      return Promise.resolve(embedded);
+    }
+
+    function renderHeader(d) {
+      document.title = "PR Dashboard · @" + d.user;
+      $("pageTitle").textContent = (d.profile && d.profile.name ? d.profile.name + " · " : "") + "Open Source PR Dashboard";
+      var chip = $("userChip");
+      chip.textContent = "@" + d.user;
+      chip.href = (d.profile && d.profile.url) || ("https://github.com/" + d.user);
+      $("profileLink").href = chip.href;
+      $("updatedAt").textContent = "Updated " + (d.generatedLocal || d.generatedAt || "—") + " · " + (d.timezone || "UTC");
+      if (d.profile && d.profile.avatarUrl) {
+        var img = document.createElement("img");
+        img.className = "avatar"; img.alt = ""; img.src = d.profile.avatarUrl; img.referrerPolicy = "no-referrer";
+        $("avatar").replaceWith(img); img.id = "avatar";
+      }
+      $("footer").textContent = "Generated by prpilot · " + (d.timezone || "UTC");
+    }
+
+    function kpiCard(label, value, unit, footL, footR, accent, badge) {
+      return '<div class="card kpi-card" style="--accent:' + accent + '">' +
+        '<div class="kpi-head"><span>' + esc(label) + '</span>' + (badge || "") + '</div>' +
+        '<div class="kpi-value-row"><span class="kpi-value">' + esc(value) + '</span><span class="kpi-unit">' + esc(unit) + '</span></div>' +
+        '<div class="kpi-foot"><span>' + footL + '</span><span>' + footR + '</span></div></div>';
+    }
+
+    function renderKpis(d) {
+      var k = d.kpis || {};
+      var q = k.queue || {};
+      var html = "";
+      html += kpiCard("Merged today", k.mergedToday || 0, "PRs", "External: <strong>" + (k.mergedTodayExternal || 0) + "</strong>", "", "var(--emerald)");
+      html += kpiCard("Merged · 7 days", k.merged7d || 0, "PRs", "External: <strong>" + (k.merged7dExternal || 0) + "</strong>", "", "var(--sky)");
+      html += kpiCard("Merged · " + (d.windowDays || 30) + " days", k.mergedWindowExternal || 0, "external",
+        "Total: <strong>" + (k.mergedWindow || 0) + "</strong>",
+        "<strong>" + (k.externalReposMerged || 0) + "</strong> repos", "var(--primary)");
+      var badge = (k.needsAction || 0) > 0
+        ? '<span class="badge badge-amber">' + k.needsAction + ' action</span>'
+        : '<span class="badge badge-emerald">All clear</span>';
+      html += kpiCard("Open external PRs", k.openExternal || 0, "in flight",
+        "CI " + (q.FAILING_CI || 0) + " · Chg " + (q.CHANGES_REQUESTED || 0) + " · Conf " + (q.CONFLICTS || 0),
+        "Wait <strong>" + (q.READY_WAITING || 0) + "</strong>", "var(--amber)", badge);
+      $("kpis").innerHTML = html;
+    }
+
+    function renderTrend() {
+      var d = state.data;
+      var box = $("trendChart");
+      var rows = (d.daily || []).slice(-state.trendDays);
+      var W = Math.max(260, Math.floor(box.clientWidth || 600));
+      var H = W < 480 ? 205 : 240;
+      var pad = { l: 28, r: 8, t: 10, b: 24 };
+      var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+      var vals = rows.map(function (r) { return state.trendScope === "external" ? r.external : r.total; });
+      var max = Math.max(1, Math.max.apply(null, vals.concat([0])));
+      var step = Math.pow(10, Math.floor(Math.log10(max)));
+      var tick = Math.max(1, Math.ceil(max / 4 / step) * step);
+      var top = Math.ceil(max / tick) * tick;
+      var n = Math.max(1, rows.length);
+      var bw = iw / n;
+      var primary = cssVar("--primary"), emerald = cssVar("--emerald"), grid = cssVar("--grid-line"), muted = cssVar("--ink-muted"), hoverBg = cssVar("--surface-hover");
+
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Daily merged pull requests">';
+      for (var v = 0; v <= top; v += tick) {
+        var y = pad.t + ih - (v / top) * ih;
+        svg += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y + '" y2="' + y + '" stroke="' + grid + '" />';
+        svg += '<text x="' + (pad.l - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10" fill="' + muted + '">' + v + '</text>';
+      }
+      var labelEvery = Math.max(1, Math.ceil(n / (W < 480 ? 4 : 8)));
+      rows.forEach(function (r, i) {
+        var x = pad.l + i * bw;
+        var ext = r.external, own = state.trendScope === "all" ? r.own : 0;
+        var hExt = (ext / top) * ih, hOwn = (own / top) * ih;
+        var gap = Math.min(4, bw * 0.26);
+        var w = Math.max(2, bw - gap);
+        var yExt = pad.t + ih - hExt;
+        svg += '<g class="hit-group" data-i="' + i + '">';
+        svg += '<rect class="hit-band" x="' + x + '" y="' + pad.t + '" width="' + bw + '" height="' + ih + '" rx="3" fill="' + hoverBg + '" />';
+        if (hOwn > 0) svg += '<rect x="' + (x + gap / 2) + '" y="' + (pad.t + ih - hOwn - hExt) + '" width="' + w + '" height="' + hOwn + '" rx="2.5" fill="' + primary + '" opacity="0.6" />';
+        if (hExt > 0) svg += '<rect x="' + (x + gap / 2) + '" y="' + yExt + '" width="' + w + '" height="' + hExt + '" rx="2.5" fill="' + emerald + '" />';
+        svg += '<rect class="hit" x="' + x + '" y="' + pad.t + '" width="' + bw + '" height="' + ih + '" fill="transparent" />';
+        svg += '</g>';
+        if ((i % labelEvery === 0 && (n - 1 - i) >= Math.max(2, Math.floor(labelEvery / 2))) || i === n - 1) {
+          svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="' + muted + '">' + esc(r.date.slice(5)) + '</text>';
+        }
+      });
+      svg += "</svg>";
+      box.innerHTML = svg;
+
+      var totalExt = rows.reduce(function (a, r) { return a + r.external; }, 0);
+      var totalAll = rows.reduce(function (a, r) { return a + r.total; }, 0);
+      $("trendSub").textContent = "Last " + rows.length + " days · " + totalExt + " external · " + totalAll + " total";
+      $("trendLegend").innerHTML = '<span><i class="swatch" style="background:' + emerald + '"></i>External repos</span>' +
+        (state.trendScope === "all" ? '<span><i class="swatch" style="background:' + primary + ';opacity:.6"></i>Own repos</span>' : "");
+
+      Array.prototype.forEach.call(box.querySelectorAll(".hit-group"), function (el) {
+        function tipHtml() {
+          var r = rows[Number(el.getAttribute("data-i"))];
+          return "<b>" + esc(r.date) + "</b><br>External: <b>" + r.external + "</b> · Own: <b>" + r.own + "</b>";
+        }
+        el.addEventListener("mousemove", function (ev) { showTip(ev.clientX, ev.clientY, tipHtml()); });
+        el.addEventListener("mouseleave", hideTip);
+        el.addEventListener("click", function (ev) {
+          var rect = el.getBoundingClientRect();
+          showTip(rect.left + rect.width / 2, rect.top, tipHtml());
+        });
+      });
+    }
+
+    function renderHeatmap(d) {
+      var days = d.heatmap || [];
+      var html = "";
+      if (days.length) {
+        var first = new Date(days[0].date + "T00:00:00Z").getUTCDay();
+        for (var i = 0; i < first; i++) html += '<i class="empty"></i>';
+      }
+      var max = Math.max(1, Math.max.apply(null, days.map(function (x) { return x.count; }).concat([0])));
+      days.forEach(function (x, idx) {
+        var lvl = x.count === 0 ? 0 : Math.min(4, Math.ceil((x.count / max) * 4));
+        html += '<i class="l' + lvl + '" data-i="' + idx + '" role="gridcell" aria-label="' + esc(x.date) + ": " + x.count + ' merged"></i>';
+      });
+      var heatEl = $("heatmap");
+      heatEl.innerHTML = html;
+      Array.prototype.forEach.call(heatEl.querySelectorAll("i[data-i]"), function (cell) {
+        var item = days[Number(cell.getAttribute("data-i"))];
+        var label = "<b>" + esc(item.date) + "</b><br>" + item.count + " merged PR" + (item.count === 1 ? "" : "s");
+        cell.addEventListener("mousemove", function (ev) { showTip(ev.clientX, ev.clientY, label); });
+        cell.addEventListener("mouseleave", hideTip);
+        cell.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var rect = cell.getBoundingClientRect();
+          showTip(rect.left + rect.width / 2, rect.top, label);
+        });
+      });
+
+      var s = d.heatmapStats || {};
+      $("heatStats").innerHTML =
+        '<div class="heat-stat"><b>' + days.reduce(function (a, x) { return a + x.count; }, 0) + '</b><span>merged</span></div>' +
+        '<div class="heat-stat"><b>' + (s.activeDays || 0) + '</b><span>active days</span></div>' +
+        '<div class="heat-stat"><b>' + (s.streak || 0) + '</b><span>day streak</span></div>' +
+        '<div class="heat-stat"><b>' + (s.bestCount || 0) + '</b><span>best day</span></div>';
+    }
+
+    function renderRepos(d) {
+      var repos = (d.repos || []).slice(0, 10);
+      $("repoSub").textContent = (d.repos || []).length + " repositories · merged in window + open";
+      if (!repos.length) { $("repoList").innerHTML = '<div class="empty">No pull requests in this window.</div>'; return; }
+      var max = Math.max.apply(null, repos.map(function (r) { return r.merged + r.open; }));
+      $("repoList").innerHTML = repos.map(function (r) {
+        var total = r.merged + r.open;
+        var wm = (r.merged / max) * 100, wo = (r.open / max) * 100;
+        return '<div class="repo-row"><a class="repo-name" href="https://github.com/' + esc(r.repo) + '" target="_blank" rel="noopener">' + esc(r.repo) +
+          (r.external ? "" : ' <span class="badge badge-slate">own</span>') + '</a>' +
+          '<span class="repo-meta">' + r.merged + ' merged · ' + r.open + ' open</span>' +
+          '<div class="bar" title="' + total + '"><span style="width:' + wm + '%;background:var(--emerald)"></span><span style="width:' + wo + '%;background:var(--amber)"></span></div></div>';
+      }).join("");
+    }
+
+    function renderFeed(d) {
+      var items = (d.recentMerged || []).filter(function (m) { return state.feedScope === "all" || m.external; }).slice(0, 25);
+      if (!items.length) { $("feed").innerHTML = '<div class="empty">No merged pull requests yet.</div>'; return; }
+      $("feed").innerHTML = items.map(function (m) {
+        return '<div class="feed-item"><div class="feed-icon"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm0 2.122a2.25 2.25 0 1 0-1.5 0v5.256a2.251 2.251 0 1 0 1.5 0Zm7.5-1.122a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm-1.5 2.122a2.25 2.25 0 1 0 1.5 0V9.5A2.5 2.5 0 0 1 10 12H8.5v-1.5H10a1 1 0 0 0 1-1V6.372Z"/></svg></div>' +
+          '<div><a class="feed-title" href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.title) + '</a>' +
+          '<div class="feed-meta"><span class="mono">' + esc(m.repo) + '#' + esc(m.number) + '</span>' +
+          (m.external ? '<span class="badge badge-emerald">external</span>' : '<span class="badge badge-slate">own</span>') + '</div></div>' +
+          '<div class="feed-time">' + esc(m.mergedLocal || (m.mergedAt || "").slice(0, 16).replace("T", " ")) + '</div></div>';
+      }).join("");
+    }
+
+    function ciBadge(ci) {
+      var map = { passing: "badge-emerald", failing: "badge-rose", pending: "badge-amber" };
+      return '<span class="badge ' + (map[ci] || "badge-slate") + '">' + esc(ci || "unknown") + '</span>';
+    }
+    function reviewLabel(r) { return String(r || "none").replace(/_/g, " "); }
+
+    function renderChips(d) {
+      var all = d.openPrs || [];
+      var counts = { "": all.length };
+      all.forEach(function (p) { counts[p.status] = (counts[p.status] || 0) + 1; });
+      var html = CHIP_ORDER.filter(function (item) {
+        return item[0] !== "OWN_REPO" || (counts.OWN_REPO || 0) > 0;
+      }).map(function (item) {
+        var key = item[0], label = item[1], cnt = counts[key] || 0;
+        var active = state.status === key ? " active" : "";
+        return '<button type="button" class="chip' + active + '" data-status="' + esc(key) + '" role="tab" aria-selected="' + (state.status === key) + '">' +
+          esc(label) + '<span class="chip-count">' + cnt + '</span></button>';
+      }).join("");
+      $("statusChips").innerHTML = html;
+    }
+
+    function renderOpen(d) {
+      var q = (state.query || "").toLowerCase();
+      var list = (d.openPrs || []).filter(function (p) {
+        if (state.status && p.status !== state.status) return false;
+        if (q && (p.repo + " " + p.title + " #" + p.number).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      $("openSub").textContent = list.length + " of " + (d.openPrs || []).length + " open pull requests";
+      if (!list.length) {
+        $("openTbody").innerHTML = '<tr><td colspan="6" class="empty">No open pull requests match the current filter.</td></tr>';
+        $("openCards").innerHTML = '<div class="empty">No open pull requests match the current filter.</div>';
+        return;
+      }
+      $("openTbody").innerHTML = list.map(function (p) {
+        var st = STATUS[p.status] || [p.status, "badge-slate"];
+        return '<tr><td><a class="pr-title" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a>' +
+          '<div class="feed-meta"><span class="mono">' + esc(p.repo) + '#' + esc(p.number) + '</span>' + (p.draft ? '<span class="badge badge-slate">draft</span>' : '') + '</div></td>' +
+          '<td><span class="badge ' + st[1] + '">' + esc(st[0]) + '</span></td>' +
+          '<td>' + ciBadge(p.ci) + '</td>' +
+          '<td class="muted nowrap">' + esc(reviewLabel(p.review)) + '</td>' +
+          '<td class="muted nowrap">' + esc(p.mergeableState || "unknown") + '</td>' +
+          '<td class="muted nowrap">' + esc((p.updatedAt || "").slice(0, 10)) + '</td></tr>';
+      }).join("");
+
+      $("openCards").innerHTML = list.map(function (p) {
+        var st = STATUS[p.status] || [p.status, "badge-slate"];
+        return '<div class="mcard"><div class="mcard-top"><span class="mono">' + esc(p.repo) + '#' + esc(p.number) + '</span>' +
+          '<span class="badge ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
+          '<div class="mcard-title"><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a></div>' +
+          '<div class="mcard-grid"><div><span class="k">CI</span>' + ciBadge(p.ci) + '</div>' +
+          '<div><span class="k">Review</span>' + esc(reviewLabel(p.review)) + '</div>' +
+          '<div><span class="k">Mergeable</span>' + esc(p.mergeableState || "unknown") + '</div>' +
+          '<div><span class="k">Updated</span>' + esc((p.updatedAt || "").slice(0, 10)) + '</div></div></div>';
+      }).join("");
+    }
+
+    function bindSeg(id, attr, fn) {
+      var seg = $(id);
+      seg.addEventListener("click", function (ev) {
+        var b = ev.target.closest("button");
+        if (!b) return;
+        Array.prototype.forEach.call(seg.querySelectorAll("button"), function (x) { x.classList.toggle("active", x === b); });
+        fn(b.getAttribute(attr));
+      });
+    }
+    bindSeg("trendRange", "data-days", function (v) { state.trendDays = Number(v); renderTrend(); });
+    bindSeg("trendScope", "data-scope", function (v) { state.trendScope = v; renderTrend(); });
+    bindSeg("feedScope", "data-scope", function (v) { state.feedScope = v; renderFeed(state.data); });
+
+    $("statusChips").addEventListener("click", function (ev) {
+      var chip = ev.target.closest(".chip");
+      if (!chip || !state.data) return;
+      state.status = chip.getAttribute("data-status") || "";
+      renderChips(state.data);
+      renderOpen(state.data);
+    });
+    $("prSearch").addEventListener("input", function (e) {
+      state.query = e.target.value;
+      if (state.data) renderOpen(state.data);
+    });
+
+    var resizeTimer;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { if (state.data) renderTrend(); }, 120);
+    });
+
+    loadData().then(function (d) {
+      if (!d) { $("pageTitle").textContent = "No dashboard data found"; return; }
+      state.data = d;
+      renderHeader(d); renderKpis(d); renderTrend(); renderHeatmap(d); renderRepos(d); renderFeed(d); renderChips(d); renderOpen(d);
+    });
+  })();
+  </script>
+</body>
+</html>
