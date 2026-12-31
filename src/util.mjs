@@ -4,9 +4,9 @@ export const DAY_MS = 86400000;
 
 export function parseRepo(input) {
   if (!input || typeof input !== "string") throw new Error("Expected a repository as <owner/repo>");
-  let s = input.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "").replace(/\/+$/, "");
+  let s = input.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "").replace(/\.git$/, "");
   const m = s.match(/^([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)\/([A-Za-z0-9._-]+)$/);
-  if (!m) throw new Error(`Invalid repository "${input}". Use the form <owner/repo>.`);
+  if (!m || m[2] === "." || m[2] === "..") throw new Error(`Invalid repository "${input}". Use the form <owner/repo>.`);
   return { owner: m[1], repo: m[2], full: `${m[1]}/${m[2]}` };
 }
 
