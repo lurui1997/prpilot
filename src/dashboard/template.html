@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>PR Dashboard</title>
+  <style>
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0a0f1a;
+      --bg-glow:
+        radial-gradient(960px 380px at 50% -180px, rgba(56, 189, 248, 0.11), transparent 72%),
+        radial-gradient(720px 320px at 88% -100px, rgba(129, 140, 248, 0.10), transparent 70%);
+      --surface: #101726;
+      --surface-subtle: #151f33;
+      --surface-hover: #1a2740;
+      --border: rgba(148, 163, 184, 0.13);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --ink: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #8b9bb4;
+      --primary: #818cf8;
+      --primary-soft: rgba(129, 140, 248, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --grid-line: rgba(148, 163, 184, 0.11);
+      --track: #1c2740;
+      --heat-0: #161d2c; --heat-1: #0e4429; --heat-2: #006d32; --heat-3: #26a641; --heat-4: #39d353;
+      --heat-outline: rgba(240, 246, 252, 0.07);
+      --seg-active-bg: #22304c;
+      --chip-active-bg: rgba(129, 140, 248, 0.18);
+      --chip-active-border: rgba(129, 140, 248, 0.45);
+      --tooltip-bg: rgba(15, 23, 42, 0.96);
+      --tooltip-ink: #f8fafc;
+      --tooltip-border: rgba(148, 163, 184, 0.28);
+      --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 1px 3px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --bg-glow:
+        radial-gradient(960px 380px at 50% -180px, rgba(67, 56, 202, 0.07), transparent 72%),
+        radial-gradient(640px 280px at 90% -100px, rgba(14, 165, 233, 0.06), transparent 70%);
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --surface-hover: #e9eff6;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --primary: #4338ca;
+      --primary-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --grid-line: rgba(100, 116, 139, 0.16);
+      --track: #e2e8f0;
+      --heat-0: #ebedf0; --heat-1: #9be9a8; --heat-2: #40c463; --heat-3: #30a14e; --heat-4: #216e39;
+      --heat-outline: rgba(15, 23, 42, 0.06);
+      --seg-active-bg: #ffffff;
+      --chip-active-bg: #eef2ff;
+      --chip-active-border: #a5b4fc;
+      --tooltip-bg: rgba(15, 23, 42, 0.95);
+      --tooltip-ink: #f8fafc;
+      --tooltip-border: rgba(15, 23, 42, 0.2);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-repeat: no-repeat;
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; transition: color 0.15s ease; }
+    a:hover { color: var(--primary); }
+    button, input { font-family: inherit; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 22px 20px 52px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 16px 20px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: var(--shadow-sm); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 12px; flex: none; object-fit: cover;
+      background: linear-gradient(135deg, #6366f1, #38bdf8); color: #fff; font-weight: 800; font-size: 16px;
+      display: grid; place-items: center; border: 1px solid var(--border-strong);
+    }
+    .brand-copy { min-width: 0; }
+    h1 { font-size: 18px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; }
+    .brand-sub {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      margin-top: 4px; font-size: 12.5px; color: var(--ink-muted);
+    }
+    .user-chip {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary); font-weight: 650; font-size: 12px;
+    }
+    .dot-sep { opacity: 0.45; }
+    .controls { display: flex; align-items: center; gap: 8px; flex: none; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+      border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--ink-secondary); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--border-strong); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 20px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; min-width: 0; height: 100%;
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 10px 12px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+    .card-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 16px; align-items: stretch;
+    }
+    .kpi-card { position: relative; overflow: hidden; padding: 16px 18px; }
+    .kpi-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent, var(--primary)); opacity: 0.9;
+    }
+    .kpi-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 600; color: var(--ink-muted);
+    }
+    .kpi-value-row { display: flex; align-items: baseline; gap: 7px; margin: 10px 0 8px; }
+    .kpi-value { font-size: 32px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+    .kpi-unit { font-size: 12.5px; color: var(--ink-muted); font-weight: 500; }
+    .kpi-foot {
+      margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;
+      font-size: 12px; color: var(--ink-muted);
+    }
+    .kpi-foot strong { color: var(--ink-secondary); font-weight: 650; }
+
+    .grid-2 {
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 16px; margin-bottom: 16px; align-items: stretch;
+    }
+    .grid-2b {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 16px; margin-bottom: 16px; align-items: stretch;
+    }
+
+    /* Badges & Segmented controls */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 650; white-space: nowrap; letter-spacing: 0.01em;
+    }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-slate { background: var(--surface-subtle); color: var(--ink-muted); border: 1px solid var(--border); }
+
+    .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg {
+      display: inline-flex; padding: 2px; border-radius: 9px;
+      background: var(--surface-subtle); border: 1px solid var(--border);
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--ink-muted); font-size: 11.5px; font-weight: 600;
+      padding: 4px 9px; border-radius: 7px; cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+    }
+    .seg button.active { background: var(--seg-active-bg); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+    /* Trend chart */
+    .chart-box { width: 100%; flex: 1 1 auto; display: flex; align-items: center; min-height: 220px; }
+    .chart-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .hit { cursor: crosshair; }
+    .hit-band { opacity: 0; transition: opacity 0.12s ease; pointer-events: none; }
+    .hit-group:hover .hit-band, .hit-group.active .hit-band { opacity: 1; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px;
+      font-size: 12px; color: var(--ink-muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Heatmap */
+    .heat-wrap {
+      flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between;
+      align-items: center; gap: 14px; padding-top: 4px;
+    }
+    .heat {
+      display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 15px); gap: 4px;
+      padding: 6px 0;
+    }
+    .heat i {
+      width: 15px; height: 15px; border-radius: 3.5px; background: var(--heat-0);
+      box-shadow: inset 0 0 0 1px var(--heat-outline); display: block;
+      cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .heat i:not(.empty):hover, .heat i.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 1.5px var(--primary);
+      z-index: 2;
+    }
+    .heat i.l1 { background: var(--heat-1); }
+    .heat i.l2 { background: var(--heat-2); }
+    .heat i.l3 { background: var(--heat-3); }
+    .heat i.l4 { background: var(--heat-4); }
+    .heat i.empty { visibility: hidden; pointer-events: none; }
+    .heat-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-muted); }
+    .heat-legend i { width: 11px; height: 11px; border-radius: 2.5px; display: inline-block; }
+    .heat-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .heat-stat {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 8px; text-align: center;
+    }
+    .heat-stat b { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .heat-stat span { font-size: 11px; color: var(--ink-muted); }
+
+    /* Repo breakdown */
+    .repo-list { display: flex; flex-direction: column; gap: 11px; flex: 1 1 auto; }
+    .repo-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; font-size: 13px; }
+    .repo-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .repo-meta { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+    .bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; display: flex; }
+    .bar span { display: block; height: 100%; }
+
+    /* Feed */
+    .feed { display: flex; flex-direction: column; flex: 1 1 auto; max-height: 440px; overflow-y: auto; }
+    .feed-item {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px;
+      align-items: start; padding: 10px 4px; border-bottom: 1px solid var(--border);
+    }
+    .feed-item:last-child { border-bottom: 0; }
+    .feed-icon {
+      width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--purple-soft); color: var(--purple); margin-top: 2px; flex: none;
+    }
+    .feed-title { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.35; }
+    .feed-meta { font-size: 12px; color: var(--ink-muted); margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .feed-time { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; }
+    .empty { padding: 28px 12px; text-align: center; color: var(--ink-muted); font-size: 13px; }
+
+    /* Open PR Queue toolbar & filter chips */
+    .queue-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface-subtle);
+      color: var(--ink-secondary); font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.14s ease; white-space: nowrap;
+    }
+    .chip:hover { background: var(--surface-hover); color: var(--ink); }
+    .chip.active {
+      background: var(--chip-active-bg); border-color: var(--chip-active-border); color: var(--primary);
+    }
+    .chip-count {
+      font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: var(--surface); color: var(--ink-muted); border: 1px solid var(--border);
+    }
+    .chip.active .chip-count { color: var(--primary); border-color: var(--chip-active-border); }
+    input.search {
+      height: 32px; width: 240px; max-width: 100%; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--ink); font-size: 12.5px; padding: 0 11px; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input.search:focus { border-color: var(--primary); }
+
+    /* Table & mobile cards */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-muted);
+      padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-hover); }
+    .pr-title { font-weight: 600; overflow-wrap: anywhere; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .muted { color: var(--ink-muted); }
+    .nowrap { white-space: nowrap; }
+
+    .mobile-cards { display: none; flex-direction: column; gap: 10px; }
+    .mcard { border: 1px solid var(--border); background: var(--surface-subtle); border-radius: 12px; padding: 12px 13px; }
+    .mcard-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 12px; }
+    .mcard-title { font-size: 13.5px; font-weight: 650; margin: 7px 0 9px; overflow-wrap: anywhere; line-height: 1.35; }
+    .mcard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px; font-size: 12px; }
+    .mcard-grid span.k { color: var(--ink-muted); display: block; font-size: 11px; margin-bottom: 1px; }
+
+    footer { margin-top: 20px; text-align: center; font-size: 12px; color: var(--ink-muted); }
+
+    .tooltip {
+      position: fixed; pointer-events: none; z-index: 30;
+      background: var(--tooltip-bg); color: var(--tooltip-ink); border: 1px solid var(--tooltip-border);
+      padding: 7px 10px; border-radius: 9px; font-size: 12px; line-height: 1.45;
+      box-shadow: var(--shadow-md); display: none; max-width: 240px; backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-2b { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 12px 12px 36px; }
+      .topbar { padding: 14px; gap: 12px; border-radius: 14px; margin-bottom: 12px; }
+      h1 { font-size: 16.5px; }
+      .controls { width: 100%; }
+      .controls .btn { flex: 1; justify-content: center; height: 40px; }
+      .kpi-grid { gap: 10px; margin-bottom: 12px; }
+      .kpi-card { padding: 13px 14px; }
+      .kpi-value { font-size: 26px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .grid-2, .grid-2b { gap: 12px; margin-bottom: 12px; }
+      .heat-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .table-wrap { display: none; }
+      .mobile-cards { display: flex; }
+      .queue-controls { flex-direction: column; align-items: stretch; }
+      input.search { width: 100%; height: 38px; }
+      .chip { height: 34px; }
+      .feed-item { grid-template-columns: auto minmax(0, 1fr); }
+      .feed-time { grid-column: 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="avatar" id="avatar">PR</div>
+        <div class="brand-copy">
+          <h1 id="pageTitle">Open Source PR Dashboard</h1>
+          <div class="brand-sub">
+            <a href="#" id="userChip" class="user-chip" target="_blank" rel="noopener">@user</a>
+            <span id="updatedAt">Updated: —</span>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <a class="btn" id="profileLink" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+        <button class="btn" id="themeBtn" type="button" aria-label="Toggle light/dark theme">☀ Light</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpis"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Daily merged PRs</div><div class="card-sub" id="trendSub"></div></div>
+          <div class="seg-group">
+            <div class="seg" id="trendRange"><button data-days="14">14d</button><button data-days="30" class="active">30d</button></div>
+            <div class="seg" id="trendScope"><button data-scope="external" class="active">External</button><button data-scope="all">All</button></div>
+          </div>
+        </div>
+        <div class="chart-box" id="trendChart"></div>
+        <div class="legend" id="trendLegend"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">30-day merge heatmap</div><div class="card-sub">Hover or tap a day for details</div></div>
+          <div class="heat-legend"><span>Less</span><i style="background:var(--heat-0)"></i><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i><span>More</span></div>
+        </div>
+        <div class="heat-wrap">
+          <div class="heat" id="heatmap" role="grid" aria-label="30-day merge heatmap"></div>
+          <div class="heat-stats" id="heatStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2b">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Repository breakdown</div><div class="card-sub" id="repoSub"></div></div>
+        </div>
+        <div class="repo-list" id="repoList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Recently merged PRs</div><div class="card-sub">Newest first</div></div>
+          <div class="seg" id="feedScope"><button data-scope="external" class="active">External</button><button data-scope="all">All</button></div>
+        </div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </section>
+
+    <section class="card" id="openSection">
+      <div class="card-head">
+        <div><div class="card-title">Open PR queue</div><div class="card-sub" id="openSub"></div></div>
+      </div>
+      <div class="queue-controls">
+        <div class="chips" id="statusChips" role="tablist" aria-label="Filter open PRs by status"></div>
+        <input class="search" id="prSearch" type="search" placeholder="Search repo, title, or #number…" aria-label="Search open PRs" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pull request</th><th>Status</th><th>CI</th><th>Review</th><th>Mergeable</th><th>Updated</th></tr></thead>
+          <tbody id="openTbody"></tbody>
+        </table>
+      </div>
+      <div class="mobile-cards" id="openCards"></div>
+    </section>
+
+    <footer id="footer">Generated by prpilot</footer>
+  </div>
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <script id="prpilot-data" type="application/json">/*__PRPILOT_DATA__*/null</script>
+  <script>
+  (function () {
+    "use strict";
+    var STATUS = {
+      FAILING_CI: ["Failing CI", "badge-rose"],
+      CHANGES_REQUESTED: ["Needs Changes", "badge-amber"],
+      CONFLICTS: ["Conflicts", "badge-amber"],
+      READY_WAITING: ["Waiting", "badge-emerald"],
+      OWN_REPO: ["Own Repo", "badge-slate"]
+    };
+    var CHIP_ORDER = [
+      ["", "All"],
+      ["FAILING_CI", "Failing CI"],
+      ["CHANGES_REQUESTED", "Needs Changes"],
+      ["CONFLICTS", "Conflicts"],
+      ["READY_WAITING", "Waiting"],
+      ["OWN_REPO", "Own Repos"]
+    ];
+    var state = { data: null, trendDays: 30, trendScope: "external", feedScope: "external", query: "", status: "" };
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+    // Tooltip positioning (mouse + touch safe)
+    var tip = $("tooltip");
+    function showTip(clientX, clientY, html) {
+      tip.innerHTML = html;
+      tip.style.display = "block";
+      var w = tip.offsetWidth || 180;
+      var h = tip.offsetHeight || 48;
+      var x = Math.max(10, Math.min(window.innerWidth - w - 10, clientX + 12));
+      var y = clientY - h - 12 > 8 ? clientY - h - 12 : Math.min(window.innerHeight - h - 10, clientY + 14);
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+    function hideTip() { tip.style.display = "none"; }
+    document.addEventListener("click", function (ev) {
+      if (!ev.target.closest(".hit-group") && !ev.target.closest(".heat i")) hideTip();
+    });
+
+    // Theme
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      $("themeBtn").textContent = t === "dark" ? "☀ Light" : "☾ Dark";
+      if (state.data) renderTrend();
+    }
+    try { applyTheme(localStorage.getItem("prpilot-theme") || "dark"); } catch (e) { applyTheme("dark"); }
+    $("themeBtn").addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      try { localStorage.setItem("prpilot-theme", next); } catch (e) {}
+      applyTheme(next);
+    });
+
+    function loadData() {
+      var embedded = null;
+      try { embedded = JSON.parse($("prpilot-data").textContent); } catch (e) {}
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        return fetch("data.json", { cache: "no-cache" })
+          .then(function (r) { return r.ok ? r.json() : embedded; })
+          .catch(function () { return embedded; });
+      }
+      return Promise.resolve(embedded);
+    }
+
+    function renderHeader(d) {
+      document.title = "PR Dashboard · @" + d.user;
+      $("pageTitle").textContent = (d.profile && d.profile.name ? d.profile.name + " · " : "") + "Open Source PR Dashboard";
+      var chip = $("userChip");
+      chip.textContent = "@" + d.user;
+      chip.href = (d.profile && d.profile.url) || ("https://github.com/" + d.user);
+      $("profileLink").href = chip.href;
+      $("updatedAt").textContent = "Updated " + (d.generatedLocal || d.generatedAt || "—") + " · " + (d.timezone || "UTC");
+      if (d.profile && d.profile.avatarUrl) {
+        var img = document.createElement("img");
+        img.className = "avatar"; img.alt = ""; img.src = d.profile.avatarUrl; img.referrerPolicy = "no-referrer";
+        $("avatar").replaceWith(img); img.id = "avatar";
+      }
+      $("footer").textContent = "Generated by prpilot · " + (d.timezone || "UTC");
+    }
+
+    function kpiCard(label, value, unit, footL, footR, accent, badge) {
+      return '<div class="card kpi-card" style="--accent:' + accent + '">' +
+        '<div class="kpi-head"><span>' + esc(label) + '</span>' + (badge || "") + '</div>' +
+        '<div class="kpi-value-row"><span class="kpi-value">' + esc(value) + '</span><span class="kpi-unit">' + esc(unit) + '</span></div>' +
+        '<div class="kpi-foot"><span>' + footL + '</span><span>' + footR + '</span></div></div>';
+    }
+
+    function renderKpis(d) {
+      var k = d.kpis || {};
+      var q = k.queue || {};
+      var html = "";
+      html += kpiCard("Merged today", k.mergedToday || 0, "PRs", "External: <strong>" + (k.mergedTodayExternal || 0) + "</strong>", "", "var(--emerald)");
+      html += kpiCard("Merged · 7 days", k.merged7d || 0, "PRs", "External: <strong>" + (k.merged7dExternal || 0) + "</strong>", "", "var(--sky)");
+      html += kpiCard("Merged · " + (d.windowDays || 30) + " days", k.mergedWindowExternal || 0, "external",
+        "Total: <strong>" + (k.mergedWindow || 0) + "</strong>",
+        "<strong>" + (k.externalReposMerged || 0) + "</strong> repos", "var(--primary)");
+      var badge = (k.needsAction || 0) > 0
+        ? '<span class="badge badge-amber">' + k.needsAction + ' action</span>'
+        : '<span class="badge badge-emerald">All clear</span>';
+      html += kpiCard("Open external PRs", k.openExternal || 0, "in flight",
+        "CI " + (q.FAILING_CI || 0) + " · Chg " + (q.CHANGES_REQUESTED || 0) + " · Conf " + (q.CONFLICTS || 0),
+        "Wait <strong>" + (q.READY_WAITING || 0) + "</strong>", "var(--amber)", badge);
+      $("kpis").innerHTML = html;
+    }
+
+    function renderTrend() {
+      var d = state.data;
+      var box = $("trendChart");
+      var rows = (d.daily || []).slice(-state.trendDays);
+      var W = Math.max(260, Math.floor(box.clientWidth || 600));
+      var H = W < 480 ? 205 : 240;
+      var pad = { l: 28, r: 8, t: 10, b: 24 };
+      var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+      var vals = rows.map(function (r) { return state.trendScope === "external" ? r.external : r.total; });
+      var max = Math.max(1, Math.max.apply(null, vals.concat([0])));
+      var step = Math.pow(10, Math.floor(Math.log10(max)));
+      var tick = Math.max(1, Math.ceil(max / 4 / step) * step);
+      var top = Math.ceil(max / tick) * tick;
+      var n = Math.max(1, rows.length);
+      var bw = iw / n;
+      var primary = cssVar("--primary"), emerald = cssVar("--emerald"), grid = cssVar("--grid-line"), muted = cssVar("--ink-muted"), hoverBg = cssVar("--surface-hover");
+
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Daily merged pull requests">';
+      for (var v = 0; v <= top; v += tick) {
+        var y = pad.t + ih - (v / top) * ih;
+        svg += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y + '" y2="' + y + '" stroke="' + grid + '" />';
+        svg += '<text x="' + (pad.l - 6) + '" y="' + (y + 3.5) + '" text-anchor="end" font-size="10" fill="' + muted + '">' + v + '</text>';
+      }
+      var labelEvery = Math.max(1, Math.ceil(n / (W < 480 ? 4 : 8)));
+      rows.forEach(function (r, i) {
+        var x = pad.l + i * bw;
+        var ext = r.external, own = state.trendScope === "all" ? r.own : 0;
+        var hExt = (ext / top) * ih, hOwn = (own / top) * ih;
+        var gap = Math.min(4, bw * 0.26);
+        var w = Math.max(2, bw - gap);
+        var yExt = pad.t + ih - hExt;
+        svg += '<g class="hit-group" data-i="' + i + '">';
+        svg += '<rect class="hit-band" x="' + x + '" y="' + pad.t + '" width="' + bw + '" height="' + ih + '" rx="3" fill="' + hoverBg + '" />';
+        if (hOwn > 0) svg += '<rect x="' + (x + gap / 2) + '" y="' + (pad.t + ih - hOwn - hExt) + '" width="' + w + '" height="' + hOwn + '" rx="2.5" fill="' + primary + '" opacity="0.6" />';
+        if (hExt > 0) svg += '<rect x="' + (x + gap / 2) + '" y="' + yExt + '" width="' + w + '" height="' + hExt + '" rx="2.5" fill="' + emerald + '" />';
+        svg += '<rect class="hit" x="' + x + '" y="' + pad.t + '" width="' + bw + '" height="' + ih + '" fill="transparent" />';
+        svg += '</g>';
+        if ((i % labelEvery === 0 && (n - 1 - i) >= Math.max(2, Math.floor(labelEvery / 2))) || i === n - 1) {
+          svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="' + muted + '">' + esc(r.date.slice(5)) + '</text>';
+        }
+      });
+      svg += "</svg>";
+      box.innerHTML = svg;
+
+      var totalExt = rows.reduce(function (a, r) { return a + r.external; }, 0);
+      var totalAll = rows.reduce(function (a, r) { return a + r.total; }, 0);
+      $("trendSub").textContent = "Last " + rows.length + " days · " + totalExt + " external · " + totalAll + " total";
+      $("trendLegend").innerHTML = '<span><i class="swatch" style="background:' + emerald + '"></i>External repos</span>' +
+        (state.trendScope === "all" ? '<span><i class="swatch" style="background:' + primary + ';opacity:.6"></i>Own repos</span>' : "");
+
+      Array.prototype.forEach.call(box.querySelectorAll(".hit-group"), function (el) {
+        function tipHtml() {
+          var r = rows[Number(el.getAttribute("data-i"))];
+          return "<b>" + esc(r.date) + "</b><br>External: <b>" + r.external + "</b> · Own: <b>" + r.own + "</b>";
+        }
+        el.addEventListener("mousemove", function (ev) { showTip(ev.clientX, ev.clientY, tipHtml()); });
+        el.addEventListener("mouseleave", hideTip);
+        el.addEventListener("click", function (ev) {
+          var rect = el.getBoundingClientRect();
+          showTip(rect.left + rect.width / 2, rect.top, tipHtml());
+        });
+      });
+    }
+
+    function renderHeatmap(d) {
+      var days = d.heatmap || [];
+      var html = "";
+      if (days.length) {
+        var first = new Date(days[0].date + "T00:00:00Z").getUTCDay();
+        for (var i = 0; i < first; i++) html += '<i class="empty"></i>';
+      }
+      var max = Math.max(1, Math.max.apply(null, days.map(function (x) { return x.count; }).concat([0])));
+      days.forEach(function (x, idx) {
+        var lvl = x.count === 0 ? 0 : Math.min(4, Math.ceil((x.count / max) * 4));
+        html += '<i class="l' + lvl + '" data-i="' + idx + '" role="gridcell" aria-label="' + esc(x.date) + ": " + x.count + ' merged"></i>';
+      });
+      var heatEl = $("heatmap");
+      heatEl.innerHTML = html;
+      Array.prototype.forEach.call(heatEl.querySelectorAll("i[data-i]"), function (cell) {
+        var item = days[Number(cell.getAttribute("data-i"))];
+        var label = "<b>" + esc(item.date) + "</b><br>" + item.count + " merged PR" + (item.count === 1 ? "" : "s");
+        cell.addEventListener("mousemove", function (ev) { showTip(ev.clientX, ev.clientY, label); });
+        cell.addEventListener("mouseleave", hideTip);
+        cell.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var rect = cell.getBoundingClientRect();
+          showTip(rect.left + rect.width / 2, rect.top, label);
+        });
+      });
+
+      var s = d.heatmapStats || {};
+      $("heatStats").innerHTML =
+        '<div class="heat-stat"><b>' + days.reduce(function (a, x) { return a + x.count; }, 0) + '</b><span>merged</span></div>' +
+        '<div class="heat-stat"><b>' + (s.activeDays || 0) + '</b><span>active days</span></div>' +
+        '<div class="heat-stat"><b>' + (s.streak || 0) + '</b><span>day streak</span></div>' +
+        '<div class="heat-stat"><b>' + (s.bestCount || 0) + '</b><span>best day</span></div>';
+    }
+
+    function renderRepos(d) {
+      var repos = (d.repos || []).slice(0, 10);
+      $("repoSub").textContent = (d.repos || []).length + " repositories · merged in window + open";
+      if (!repos.length) { $("repoList").innerHTML = '<div class="empty">No pull requests in this window.</div>'; return; }
+      var max = Math.max.apply(null, repos.map(function (r) { return r.merged + r.open; }));
+      $("repoList").innerHTML = repos.map(function (r) {
+        var total = r.merged + r.open;
+        var wm = (r.merged / max) * 100, wo = (r.open / max) * 100;
+        return '<div class="repo-row"><a class="repo-name" href="https://github.com/' + esc(r.repo) + '" target="_blank" rel="noopener">' + esc(r.repo) +
+          (r.external ? "" : ' <span class="badge badge-slate">own</span>') + '</a>' +
+          '<span class="repo-meta">' + r.merged + ' merged · ' + r.open + ' open</span>' +
+          '<div class="bar" title="' + total + '"><span style="width:' + wm + '%;background:var(--emerald)"></span><span style="width:' + wo + '%;background:var(--amber)"></span></div></div>';
+      }).join("");
+    }
+
+    function renderFeed(d) {
+      var items = (d.recentMerged || []).filter(function (m) { return state.feedScope === "all" || m.external; }).slice(0, 25);
+      if (!items.length) { $("feed").innerHTML = '<div class="empty">No merged pull requests yet.</div>'; return; }
+      $("feed").innerHTML = items.map(function (m) {
+        return '<div class="feed-item"><div class="feed-icon"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm0 2.122a2.25 2.25 0 1 0-1.5 0v5.256a2.251 2.251 0 1 0 1.5 0Zm7.5-1.122a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm-1.5 2.122a2.25 2.25 0 1 0 1.5 0V9.5A2.5 2.5 0 0 1 10 12H8.5v-1.5H10a1 1 0 0 0 1-1V6.372Z"/></svg></div>' +
+          '<div><a class="feed-title" href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.title) + '</a>' +
+          '<div class="feed-meta"><span class="mono">' + esc(m.repo) + '#' + esc(m.number) + '</span>' +
+          (m.external ? '<span class="badge badge-emerald">external</span>' : '<span class="badge badge-slate">own</span>') + '</div></div>' +
+          '<div class="feed-time">' + esc(m.mergedLocal || (m.mergedAt || "").slice(0, 16).replace("T", " ")) + '</div></div>';
+      }).join("");
+    }
+
+    function ciBadge(ci) {
+      var map = { passing: "badge-emerald", failing: "badge-rose", pending: "badge-amber" };
+      return '<span class="badge ' + (map[ci] || "badge-slate") + '">' + esc(ci || "unknown") + '</span>';
+    }
+    function reviewLabel(r) { return String(r || "none").replace(/_/g, " "); }
+
+    function renderChips(d) {
+      var all = d.openPrs || [];
+      var counts = { "": all.length };
+      all.forEach(function (p) { counts[p.status] = (counts[p.status] || 0) + 1; });
+      var html = CHIP_ORDER.filter(function (item) {
+        return item[0] !== "OWN_REPO" || (counts.OWN_REPO || 0) > 0;
+      }).map(function (item) {
+        var key = item[0], label = item[1], cnt = counts[key] || 0;
+        var active = state.status === key ? " active" : "";
+        return '<button type="button" class="chip' + active + '" data-status="' + esc(key) + '" role="tab" aria-selected="' + (state.status === key) + '">' +
+          esc(label) + '<span class="chip-count">' + cnt + '</span></button>';
+      }).join("");
+      $("statusChips").innerHTML = html;
+    }
+
+    function renderOpen(d) {
+      var q = (state.query || "").toLowerCase();
+      var list = (d.openPrs || []).filter(function (p) {
+        if (state.status && p.status !== state.status) return false;
+        if (q && (p.repo + " " + p.title + " #" + p.number).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      $("openSub").textContent = list.length + " of " + (d.openPrs || []).length + " open pull requests";
+      if (!list.length) {
+        $("openTbody").innerHTML = '<tr><td colspan="6" class="empty">No open pull requests match the current filter.</td></tr>';
+        $("openCards").innerHTML = '<div class="empty">No open pull requests match the current filter.</div>';
+        return;
+      }
+      $("openTbody").innerHTML = list.map(function (p) {
+        var st = STATUS[p.status] || [p.status, "badge-slate"];
+        return '<tr><td><a class="pr-title" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a>' +
+          '<div class="feed-meta"><span class="mono">' + esc(p.repo) + '#' + esc(p.number) + '</span>' + (p.draft ? '<span class="badge badge-slate">draft</span>' : '') + '</div></td>' +
+          '<td><span class="badge ' + st[1] + '">' + esc(st[0]) + '</span></td>' +
+          '<td>' + ciBadge(p.ci) + '</td>' +
+          '<td class="muted nowrap">' + esc(reviewLabel(p.review)) + '</td>' +
+          '<td class="muted nowrap">' + esc(p.mergeableState || "unknown") + '</td>' +
+          '<td class="muted nowrap">' + esc((p.updatedAt || "").slice(0, 10)) + '</td></tr>';
+      }).join("");
+
+      $("openCards").innerHTML = list.map(function (p) {
+        var st = STATUS[p.status] || [p.status, "badge-slate"];
+        return '<div class="mcard"><div class="mcard-top"><span class="mono">' + esc(p.repo) + '#' + esc(p.number) + '</span>' +
+          '<span class="badge ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
+          '<div class="mcard-title"><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a></div>' +
+          '<div class="mcard-grid"><div><span class="k">CI</span>' + ciBadge(p.ci) + '</div>' +
+          '<div><span class="k">Review</span>' + esc(reviewLabel(p.review)) + '</div>' +
+          '<div><span class="k">Mergeable</span>' + esc(p.mergeableState || "unknown") + '</div>' +
+          '<div><span class="k">Updated</span>' + esc((p.updatedAt || "").slice(0, 10)) + '</div></div></div>';
+      }).join("");
+    }
+
+    function bindSeg(id, attr, fn) {
+      var seg = $(id);
+      seg.addEventListener("click", function (ev) {
+        var b = ev.target.closest("button");
+        if (!b) return;
+        Array.prototype.forEach.call(seg.querySelectorAll("button"), function (x) { x.classList.toggle("active", x === b); });
+        fn(b.getAttribute(attr));
+      });
+    }
+    bindSeg("trendRange", "data-days", function (v) { state.trendDays = Number(v); renderTrend(); });
+    bindSeg("trendScope", "data-scope", function (v) { state.trendScope = v; renderTrend(); });
+    bindSeg("feedScope", "data-scope", function (v) { state.feedScope = v; renderFeed(state.data); });
+
+    $("statusChips").addEventListener("click", function (ev) {
+      var chip = ev.target.closest(".chip");
+      if (!chip || !state.data) return;
+      state.status = chip.getAttribute("data-status") || "";
+      renderChips(state.data);
+      renderOpen(state.data);
+    });
+    $("prSearch").addEventListener("input", function (e) {
+      state.query = e.target.value;
+      if (state.data) renderOpen(state.data);
+    });
+
+    var resizeTimer;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { if (state.data) renderTrend(); }, 120);
+    });
+
+    loadData().then(function (d) {
+      if (!d) { $("pageTitle").textContent = "No dashboard data found"; return; }
+      state.data = d;
+      renderHeader(d); renderKpis(d); renderTrend(); renderHeatmap(d); renderRepos(d); renderFeed(d); renderChips(d); renderOpen(d);
+    });
+  })();
+  </script>
+</body>
+</html>

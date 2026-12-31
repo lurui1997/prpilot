@@ -1,0 +1,31 @@
+{
+  "name": "oss-pr-pilot",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI to pre-flight open-source repos, scout zero-competition issues, unblock your open PRs, and publish a reusable PR dashboard.",
+  "type": "module",
+  "bin": {
+    "prpilot": "./bin/prpilot.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "prpilot": "node bin/prpilot.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "github",
+    "pull-request",
+    "open-source",
+    "contributions",
+    "dashboard",
+    "cli"
+  ],
+  "license": "MIT"
+}
