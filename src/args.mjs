@@ -99,6 +99,13 @@ export function parseArgs(argv) {
     if (!Number.isInteger(n) || n < 1) errors.push("--max-stars must be a positive integer");
     else flags["max-stars"] = n;
   }
+  if (
+    typeof flags["min-stars"] === "number" &&
+    typeof flags["max-stars"] === "number" &&
+    flags["min-stars"] > flags["max-stars"]
+  ) {
+    errors.push("--min-stars must not be greater than --max-stars");
+  }
   if (flags.tz !== undefined) {
     try {
       new Intl.DateTimeFormat("en", { timeZone: flags.tz });
