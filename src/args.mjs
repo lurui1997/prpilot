@@ -44,6 +44,10 @@ export function parseArgs(argv) {
       }
       if (ALIASES[name]) name = ALIASES[name];
       if (BOOLEAN_FLAGS.has(name)) {
+        if (value !== undefined && value !== "true" && value !== "false") {
+          errors.push(`--${name} must be true or false`);
+          continue;
+        }
         flags[name] = value === undefined ? true : value !== "false";
       } else if (VALUE_FLAGS.has(name)) {
         if (value === undefined) {
@@ -53,6 +57,10 @@ export function parseArgs(argv) {
             continue;
           }
           i++;
+        }
+        if (name !== "exclude" && value.trim() === "") {
+          errors.push(`--${name} requires a value`);
+          continue;
         }
         flags[name] = value;
       } else {
