@@ -8,10 +8,12 @@ export const DEFAULT_LANGS = ["python", "go", "rust", "typescript"];
 
 export function parseLangs(input) {
   if (!input) return [...DEFAULT_LANGS];
-  return String(input)
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
+  return [...new Set(
+    String(input)
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  )];
 }
 
 export function buildRadarQueries({
@@ -33,7 +35,7 @@ export function buildRadarQueries({
   const list = langs && langs.length ? langs : [""];
   return list.map((lang) => {
     const parts = [...base];
-    if (lang) parts.push(`language:${lang}`);
+    if (lang) parts.push("language:" + (/\s/.test(lang) ? JSON.stringify(lang) : lang));
     return { lang: lang || "any", q: parts.join(" ") };
   });
 }
