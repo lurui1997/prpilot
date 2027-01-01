@@ -13,6 +13,26 @@ export function stripAnsi(str) {
   return String(str == null ? "" : str).replace(ANSI_RE, "");
 }
 
+function displayWidth(str) {
+  let width = 0;
+  for (const ch of stripAnsi(str)) {
+    if (/[\p{Mark}\p{Cf}\p{Cc}]/u.test(ch)) continue;
+    const cp = ch.codePointAt(0);
+    const wide =
+      (cp >= 0x1100 && cp <= 0x115f) ||
+      (cp >= 0x2e80 && cp <= 0xa4cf && cp !== 0x303f) ||
+      (cp >= 0xac00 && cp <= 0xd7a3) ||
+      (cp >= 0xf900 && cp <= 0xfaff) ||
+      (cp >= 0xfe10 && cp <= 0xfe6b) ||
+      (cp >= 0xff01 && cp <= 0xff60) ||
+      (cp >= 0xffe0 && cp <= 0xffe6) ||
+      (cp >= 0x1f300 && cp <= 0x1faff) ||
+      (cp >= 0x20000 && cp <= 0x3fffd);
+    width += wide ? 2 : 1;
+  }
+  return width;
+}
+
 function makePaint(code, enabled) {
   return (s) => (enabled() ? `\x1b[${code}m${s}\x1b[0m` : String(s));
 }
@@ -77,13 +97,13 @@ export function createTheme(enabled = () => isColorEnabled()) {
 
   function padRight(str, width) {
     const s = String(str == null ? "" : str);
-    const vis = stripAnsi(s).length;
+    const vis = displayWidth(s);
     return vis >= width ? s : s + " ".repeat(width - vis);
   }
 
   function padLeft(str, width) {
     const s = String(str == null ? "" : str);
-    const vis = stripAnsi(s).length;
+    const vis = displayWidth(s);
     return vis >= width ? s : " ".repeat(width - vis) + s;
   }
 
@@ -93,7 +113,7 @@ export function createTheme(enabled = () => isColorEnabled()) {
     const widths = new Array(colCount).fill(0);
     for (const row of rows) {
       for (let i = 0; i < row.length; i++) {
-        widths[i] = Math.max(widths[i], stripAnsi(row[i]).length);
+        widths[i] = Math.max(widths[i], displayWidth(row[i]));
       }
     }
     const sep = " ".repeat(gap);
