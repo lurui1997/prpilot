@@ -108,7 +108,12 @@ async function fetchRequest(path, { method = "GET", body } = {}) {
   } catch (err) {
     throw new GitHubError(`Network error calling GitHub API (${path}): ${err.message}`, { path });
   }
-  const text = await res.text();
+  let text;
+  try {
+    text = await res.text();
+  } catch (err) {
+    throw new GitHubError("Network error calling GitHub API (" + path + "): " + err.message, { path });
+  }
   const data = parseJson(text) ?? (text || null);
   if (res.ok) {
     if (body !== undefined && data && data.errors) {
