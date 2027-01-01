@@ -85,6 +85,7 @@ export async function runRadar(
   const queries = buildRadarQueries({ langs, topic, minStars, maxStars, now });
   const perQuery = Math.max(3, Math.min(10, Math.ceil((limit * 2.5) / queries.length)));
 
+  const searchErrors = [];
   const searchBuckets = await Promise.all(
     queries.map(async ({ lang, q }) => {
       try {
@@ -99,11 +100,15 @@ export async function runRadar(
           openIssues: r.open_issues_count || 0,
           url: r.html_url || `https://github.com/${r.full_name}`,
         }));
-      } catch {
+      } catch (err) {
+        searchErrors.push(err);
         return [];
       }
     }),
   );
+  if (searchErrors.length > 0 && searchErrors.length === queries.length) {
+    throw searchErrors.find((err) => err && err.rateLimited) ?? searchErrors[0];
+  }
 
   // Interleave across language buckets for balanced diversity, then deduplicate.
   const seen = new Set();
