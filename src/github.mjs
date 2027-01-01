@@ -86,7 +86,7 @@ async function ghRequest(path, { method = "GET" } = {}) {
   const m = (res.stderr || "").match(/HTTP (\d{3})/);
   const status = m ? Number(m[1]) : parsed && parsed.status ? Number(parsed.status) : 0;
   const msg = (parsed && parsed.message) || (res.stderr || "").replace(/^gh: /, "").trim() || "gh api failed";
-  if ((status === 403 || status === 429) && /rate limit/i.test(msg + res.stderr)) {
+  if (status === 429 || (status === 403 && /rate limit/i.test(msg + res.stderr))) {
     throw new GitHubError(rateLimitMessage(null, true), { status, path, rateLimited: true });
   }
   throw new GitHubError(`GitHub API ${status || "error"} for ${path}: ${msg}`, { status, path });
@@ -124,7 +124,10 @@ async function fetchRequest(path, { method = "GET", body } = {}) {
   const remaining = res.headers.get("x-ratelimit-remaining");
   const reset = Number(res.headers.get("x-ratelimit-reset")) || null;
   const msg = (data && data.message) || res.statusText || "request failed";
-  if ((res.status === 403 || res.status === 429) && (remaining === "0" || /rate limit/i.test(msg))) {
+  if (
+    res.status === 429 ||
+    (res.status === 403 && (remaining === "0" || res.headers.get("retry-after") !== null || /rate limit/i.test(msg)))
+  ) {
     throw new GitHubError(rateLimitMessage(reset, !!token), {
       status: res.status,
       path,
