@@ -203,6 +203,10 @@ export async function getFileText(owner, repo, filePath) {
     if (data.download_url) {
       const res = await fetch(data.download_url);
       if (res.ok) return await res.text();
+      throw new GitHubError(
+        "Failed to download repository file (" + res.status + "): " + owner + "/" + repo + "/" + filePath,
+        { status: res.status, path: "repos/" + owner + "/" + repo + "/contents/" + filePath },
+      );
     }
     return typeof data.content === "string" ? data.content : null;
   } catch (err) {
