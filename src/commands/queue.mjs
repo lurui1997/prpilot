@@ -217,6 +217,7 @@ async function normalizePr(client, it) {
       checkRuns: (checks && checks.check_runs) || [],
       statuses: (status && status.statuses) || [],
     });
+    if ((!checks || !status) && ci !== "failing") ci = "unknown";
   }
   const reviews = await safe(client.api(`repos/${owner}/${name}/pulls/${it.number}/reviews`, { query: { per_page: 100 } }), []);
   return {
