@@ -54,7 +54,15 @@ export function reviewSummary(reviews = [], reviewDecision = null) {
     return d === "CHANGES_REQUESTED" ? "changes_requested" : d === "APPROVED" ? "approved" : "review_required";
   }
   if (changesRequested(reviews)) return "changes_requested";
-  if (reviews.some((r) => String(r.state).toUpperCase() === "APPROVED")) return "approved";
+  const latest = new Map();
+  const sorted = [...reviews].sort((a, b) => new Date(a.submitted_at || 0) - new Date(b.submitted_at || 0));
+  for (const r of sorted) {
+    const state = String(r.state || "").toUpperCase();
+    if (state === "COMMENTED" || state === "PENDING") continue;
+    const who = (r.user && r.user.login) || "?";
+    latest.set(who, state);
+  }
+  if ([...latest.values()].includes("APPROVED")) return "approved";
   return reviews.length ? "commented" : "none";
 }
 
